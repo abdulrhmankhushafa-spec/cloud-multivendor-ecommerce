@@ -1,0 +1,2074 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>سحاب مارت | منصة متجر إلكتروني متعدد التجار — البنية التحتية السحابية (جامعة السعيدة)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Cairo', 'Inter', 'system-ui', 'sans-serif'],
+            mono: ['Inter', 'monospace']
+          },
+          colors: {
+            brand: {
+              50: '#ecfdf5',
+              100: '#d1fae5',
+              200: '#a7f3d0',
+              400: '#34d399',
+              500: '#10b981',
+              600: '#059669',
+              700: '#047857',
+              800: '#065f46',
+              900: '#0b4f4a',
+              950: '#062e2b'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    html { scroll-behavior: smooth; }
+    body { font-family: 'Cairo', 'Inter', system-ui, sans-serif; }
+    .ltr-num { direction: ltr; unicode-bidi: embed; font-family: 'Inter', 'Cairo', sans-serif; }
+    .glass-card {
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(12px);
+    }
+    .dark .glass-card {
+      background: rgba(15, 23, 42, 0.85);
+    }
+    .arch-node {
+      transition: all 0.22s ease;
+    }
+    .arch-node:hover {
+      transform: translateY(-3px);
+    }
+    .arch-node.active-node {
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.45);
+      border-color: #10b981;
+    }
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(1.25); }
+    }
+    .pulse-dot { animation: pulseDot 2s infinite; }
+    @media print {
+      body * { visibility: hidden !important; }
+      #invoice-print-area, #invoice-print-area * { visibility: visible !important; }
+      #invoice-print-area {
+        position: fixed !important;
+        inset: 0 !important;
+        background: #ffffff !important;
+        color: #0f172a !important;
+        padding: 24px !important;
+        z-index: 99999 !important;
+      }
+      .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200">
+
+  <!-- Top Security & Academic Ribbon -->
+  <div class="bg-brand-950 text-emerald-100 text-xs py-2 px-4 border-b border-emerald-900/60">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-3 flex-wrap">
+        <span class="inline-flex items-center gap-1.5 font-semibold text-emerald-300">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 pulse-dot"></span>
+          AWS Cloud Infrastructure Active
+        </span>
+        <span class="hidden sm:inline text-emerald-700">|</span>
+        <span class="hidden sm:inline-flex items-center gap-1 text-emerald-200/90">
+          <i data-lucide="shield-check" class="w-3.5 h-3.5 text-emerald-400"></i>
+          HTTPS / TLS 1.3 · AES-256 KMS · Multi-AZ
+        </span>
+      </div>
+      <div class="text-emerald-200/90 font-medium">
+        جامعة السعيدة · كلية الحاسوب وتكنولوجيا المعلومات (IT3 2025/2026)
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Sticky Navbar -->
+  <header class="sticky top-0 z-40 glass-card border-b border-slate-200/80 dark:border-slate-800/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16 gap-3">
+        <!-- Brand -->
+        <button id="brand-home-btn" type="button" class="flex items-center gap-2.5 text-right shrink-0 focus:outline-none">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-brand-900 to-brand-500 flex items-center justify-center text-white shadow-md shadow-emerald-600/20">
+            <i data-lucide="cloud" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <div class="font-extrabold text-base sm:text-lg leading-tight tracking-tight text-slate-900 dark:text-white">
+              سحاب مارت <span class="text-brand-600 dark:text-brand-400 font-bold text-xs ltr-num">CloudMart</span>
+            </div>
+            <div class="text-[11px] text-slate-500 dark:text-slate-400 leading-none">منصة متجر إلكتروني متعدد التجار</div>
+          </div>
+        </button>
+
+        <!-- Desktop Navigation Tabs -->
+        <nav id="desktop-nav" class="hidden lg:flex items-center gap-1 bg-slate-100/90 dark:bg-slate-900 p-1 rounded-xl border border-slate-200/70 dark:border-slate-800">
+          <button type="button" data-view="store" class="nav-tab px-3.5 py-2 rounded-lg text-sm font-bold transition-all flex items-center gap-1.5">
+            <i data-lucide="shopping-bag" class="w-4 h-4"></i> المتجر
+          </button>
+          <button type="button" data-view="vendor" class="nav-tab px-3.5 py-2 rounded-lg text-sm font-bold transition-all flex items-center gap-1.5">
+            <i data-lucide="store" class="w-4 h-4"></i> لوحة التاجر
+          </button>
+          <button type="button" data-view="admin" class="nav-tab px-3.5 py-2 rounded-lg text-sm font-bold transition-all flex items-center gap-1.5">
+            <i data-lucide="activity" class="w-4 h-4"></i> المشرف والمراقبة
+          </button>
+          <button type="button" data-view="cloud" class="nav-tab px-3.5 py-2 rounded-lg text-sm font-bold transition-all flex items-center gap-1.5">
+            <i data-lucide="server" class="w-4 h-4"></i> البنية السحابية والأمان
+          </button>
+          <button type="button" data-view="team" class="nav-tab px-3.5 py-2 rounded-lg text-sm font-bold transition-all flex items-center gap-1.5">
+            <i data-lucide="users" class="w-4 h-4"></i> المصممون والمشروع
+          </button>
+        </nav>
+
+        <!-- Actions -->
+        <div class="flex items-center gap-2">
+          <!-- Compare Button -->
+          <button id="open-compare-btn" type="button" class="relative p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors" title="مقارنة المنتجات">
+            <i data-lucide="scale" class="w-5 h-5"></i>
+            <span id="compare-badge" class="hidden absolute -top-1 -left-1 w-5 h-5 rounded-full bg-amber-500 text-white text-[11px] font-bold flex items-center justify-center ltr-num">0</span>
+          </button>
+
+          <!-- Cart Button -->
+          <button id="open-cart-btn" type="button" class="relative inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-brand-700 hover:bg-brand-800 text-white font-bold text-sm shadow-sm transition-colors">
+            <i data-lucide="shopping-cart" class="w-4 h-4"></i>
+            <span class="hidden sm:inline">السلة</span>
+            <span id="cart-badge" class="min-w-[20px] h-5 px-1.5 rounded-full bg-white text-brand-800 text-xs font-extrabold flex items-center justify-center ltr-num">0</span>
+          </button>
+
+          <!-- Theme Toggle -->
+          <button id="theme-toggle-btn" type="button" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors" title="تبديل المظهر">
+            <i data-lucide="moon" class="w-5 h-5 dark:hidden"></i>
+            <i data-lucide="sun" class="w-5 h-5 hidden dark:block"></i>
+          </button>
+
+          <!-- Mobile Menu Button -->
+          <button id="mobile-menu-btn" type="button" class="lg:hidden p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-200">
+            <i data-lucide="menu" class="w-5 h-5"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile Nav Drawer -->
+      <div id="mobile-nav" class="hidden lg:hidden pb-3 pt-1 border-t border-slate-200 dark:border-slate-800">
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+          <button type="button" data-view="store" class="nav-tab-mobile px-3 py-2.5 rounded-lg text-sm font-bold text-right flex items-center gap-2">
+            <i data-lucide="shopping-bag" class="w-4 h-4"></i> المتجر
+          </button>
+          <button type="button" data-view="vendor" class="nav-tab-mobile px-3 py-2.5 rounded-lg text-sm font-bold text-right flex items-center gap-2">
+            <i data-lucide="store" class="w-4 h-4"></i> لوحة التاجر
+          </button>
+          <button type="button" data-view="admin" class="nav-tab-mobile px-3 py-2.5 rounded-lg text-sm font-bold text-right flex items-center gap-2">
+            <i data-lucide="activity" class="w-4 h-4"></i> المشرف والمراقبة
+          </button>
+          <button type="button" data-view="cloud" class="nav-tab-mobile px-3 py-2.5 rounded-lg text-sm font-bold text-right flex items-center gap-2">
+            <i data-lucide="server" class="w-4 h-4"></i> البنية السحابية
+          </button>
+          <button type="button" data-view="team" class="nav-tab-mobile px-3 py-2.5 rounded-lg text-sm font-bold text-right flex items-center gap-2">
+            <i data-lucide="users" class="w-4 h-4"></i> المصممون
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Area -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+    <!-- ==================== VIEW 1: MULTI-VENDOR STOREFRONT ==================== -->
+    <section id="view-store" class="view-section space-y-8">
+      <!-- Hero Banner -->
+      <div class="relative overflow-hidden rounded-3xl bg-slate-900 text-white shadow-xl border border-emerald-900/40">
+        <img src="assets/hero-cloud.jpg" alt="البنية التحتية السحابية لمنصة المتجر الإلكتروني متعدد التجار" class="absolute inset-0 w-full h-full object-cover opacity-35" />
+        <div class="absolute inset-0 bg-gradient-to-l from-brand-950/95 via-slate-950/85 to-slate-950/60"></div>
+        <div class="relative z-10 p-6 sm:p-10 lg:p-12 grid lg:grid-cols-12 gap-8 items-center">
+          <div class="lg:col-span-7 space-y-5">
+            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-500/20 border border-emerald-400/30 text-emerald-300 text-xs font-bold">
+              <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+              منصة سحابية موحدة قابلة للتوسع التلقائي (Auto-Scaling)
+            </div>
+            <h1 class="text-3xl sm:text-4xl lg:text-5xl font-black leading-tight">
+              تسوق من عدة متاجر موثوقة في <span class="text-emerald-400">منصة سحابية واحدة</span>
+            </h1>
+            <p class="text-slate-300 text-sm sm:text-base leading-relaxed max-w-2xl">
+              قارن المنتجات بين التجار المستقلين، أتمم الدفع الإلكتروني المشفر عبر <span class="ltr-num text-emerald-300 font-semibold">PCI-DSS Tokenization</span>، واحصل فوراً على فاتورة إلكترونية بصيغة <span class="ltr-num text-emerald-300 font-semibold">PDF</span> مع تتبع لحظي لحالة الشحن والتوصيل.
+            </p>
+            <div class="flex flex-wrap gap-3 pt-1">
+              <button id="hero-explore-btn" type="button" class="px-6 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm shadow-lg shadow-emerald-500/25 transition-all flex items-center gap-2">
+                <i data-lucide="shopping-bag" class="w-4 h-4"></i> تصفح المنتجات
+              </button>
+              <button id="hero-cloud-btn" type="button" class="px-5 py-3 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white font-bold text-sm backdrop-blur-sm transition-all flex items-center gap-2">
+                <i data-lucide="cpu" class="w-4 h-4"></i> استكشف البنية السحابية AWS
+              </button>
+              <button id="hero-orders-btn" type="button" class="px-5 py-3 rounded-xl bg-slate-800/80 hover:bg-slate-700 border border-slate-700 text-emerald-300 font-bold text-sm transition-all flex items-center gap-2">
+                <i data-lucide="truck" class="w-4 h-4"></i> تتبع طلباتي (<span id="orders-count-inline" class="ltr-num">1</span>)
+              </button>
+            </div>
+          </div>
+
+          <!-- Live Cloud Telemetry Card -->
+          <div class="lg:col-span-5">
+            <div class="rounded-2xl bg-slate-900/80 border border-emerald-500/25 p-5 backdrop-blur-md space-y-4">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-emerald-300 flex items-center gap-1.5">
+                  <i data-lucide="shield" class="w-4 h-4"></i> حالة البنية السحابية الحية
+                </span>
+                <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-bold ltr-num">99.99% Uptime</span>
+              </div>
+              <div class="grid grid-cols-2 gap-3">
+                <div class="p-3 rounded-xl bg-white/5 border border-white/10">
+                  <div class="text-[11px] text-slate-400">المتاجر النشطة</div>
+                  <div id="hero-vendor-count" class="text-xl font-black text-white ltr-num mt-0.5">4</div>
+                </div>
+                <div class="p-3 rounded-xl bg-white/5 border border-white/10">
+                  <div class="text-[11px] text-slate-400">المنتجات المتاحة</div>
+                  <div id="hero-product-count" class="text-xl font-black text-emerald-400 ltr-num mt-0.5">8</div>
+                </div>
+                <div class="p-3 rounded-xl bg-white/5 border border-white/10">
+                  <div class="text-[11px] text-slate-400">توزيع الصور CDN</div>
+                  <div class="text-sm font-bold text-white ltr-num mt-1">CloudFront Edge</div>
+                </div>
+                <div class="p-3 rounded-xl bg-white/5 border border-white/10">
+                  <div class="text-[11px] text-slate-400">تشفير المعاملات</div>
+                  <div class="text-sm font-bold text-amber-300 ltr-num mt-1">AES-256 + TLS 1.3</div>
+                </div>
+              </div>
+              <div class="text-[11px] text-slate-400 flex items-center justify-between pt-1 border-t border-white/10">
+                <span>معدو المشروع: إياد · عبدالرحمن · مازن</span>
+                <button id="hero-team-link" type="button" class="text-emerald-400 hover:underline font-bold">عرض الفريق ←</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Independent Vendors Strip -->
+      <div class="space-y-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-xl font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
+              <i data-lucide="store" class="w-5 h-5 text-brand-600 dark:text-brand-400"></i>
+              المتاجر المعتمدة على المنصة
+            </h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">اضغط على أي متجر لتصفية منتجاته المستقلة</p>
+          </div>
+          <button id="clear-vendor-filter-btn" type="button" class="hidden text-xs font-bold text-brand-600 dark:text-brand-400 hover:underline">
+            عرض جميع المتاجر
+          </button>
+        </div>
+        <div id="vendors-strip" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+      </div>
+
+      <!-- Search, Category Filter & Sort Toolbar -->
+      <div id="catalog-section" class="bg-white dark:bg-slate-900 rounded-2xl p-4 shadow-sm border border-slate-200/80 dark:border-slate-800 space-y-4">
+        <div class="flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
+          <div class="relative flex-1">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute right-3.5 top-1/2 -translate-y-1/2"></i>
+            <input id="search-input" type="text" placeholder="ابحث عن منتج، تاجر، أو مواصفات..." class="w-full pr-10 pl-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none" />
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="sort-select" class="px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-semibold focus:ring-2 focus:ring-brand-500 focus:outline-none">
+              <option value="featured">الترتيب: الأكثر تميزاً</option>
+              <option value="price-asc">السعر: من الأقل للأعلى</option>
+              <option value="price-desc">السعر: من الأعلى للأقل</option>
+              <option value="rating-desc">التقييم: الأعلى أولاً</option>
+            </select>
+            <button id="filter-wishlist-btn" type="button" class="px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-rose-50 dark:hover:bg-rose-950/40 text-slate-700 dark:text-slate-200 text-sm font-bold flex items-center gap-1.5 border border-slate-200 dark:border-slate-700 transition-colors">
+              <i data-lucide="heart" class="w-4 h-4 text-rose-500"></i>
+              <span>المفضلة (<span id="wishlist-count" class="ltr-num">0</span>)</span>
+            </button>
+          </div>
+        </div>
+        <div id="category-pills" class="flex flex-wrap gap-2"></div>
+      </div>
+
+      <!-- Product Grid -->
+      <div id="products-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5"></div>
+
+      <!-- Real-Time Order Tracking Panel -->
+      <div id="orders-tracking-section" class="bg-white dark:bg-slate-900 rounded-2xl p-6 shadow-sm border border-slate-200/80 dark:border-slate-800 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-lg font-extrabold flex items-center gap-2">
+              <i data-lucide="package-check" class="w-5 h-5 text-brand-600 dark:text-brand-400"></i>
+              تتبع الطلبات والفواتير الإلكترونية (PDF)
+            </h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400">تحديث لحظي لحالة الشحن وإصدار فواتير موقّعة عبر روابط مؤقتة (S3 Pre-signed URLs)</p>
+          </div>
+        </div>
+        <div id="orders-list" class="space-y-4"></div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: VENDOR DASHBOARD (RBAC) ==================== -->
+    <section id="view-vendor" class="view-section hidden space-y-6">
+      <!-- Vendor RBAC Header -->
+      <div class="bg-gradient-to-l from-brand-900 to-slate-900 text-white rounded-3xl p-6 sm:p-8 shadow-lg">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div class="space-y-2">
+            <div class="inline-flex items-center gap-2 text-xs font-bold px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/30 text-emerald-300">
+              <i data-lucide="lock" class="w-3.5 h-3.5"></i>
+              عزل الصلاحيات حسب الدور (RBAC) · المصادقة متعددة العوامل (MFA)
+            </div>
+            <h2 class="text-2xl sm:text-3xl font-black">لوحة تحكم التاجر المستقلة</h2>
+            <p class="text-sm text-slate-300 max-w-2xl">
+              وفقاً للسياسة الأمنية في المشروع، يطّلع كل تاجر على منتجات وطلبات وتقارير متجره فقط دون أي وصول لبيانات التجار الآخرين.
+            </p>
+          </div>
+          <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 bg-white/10 p-3 rounded-2xl border border-white/15">
+            <div class="text-xs text-emerald-200 font-bold">التاجر النشط:</div>
+            <select id="vendor-account-select" class="px-3.5 py-2 rounded-xl bg-slate-900 text-white border border-emerald-500/40 text-sm font-bold focus:outline-none"></select>
+            <button id="toggle-mfa-btn" type="button" class="px-3 py-2 rounded-xl bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 text-xs font-bold flex items-center justify-center gap-1.5">
+              <i data-lucide="shield-check" class="w-4 h-4"></i>
+              <span id="mfa-status-text">MFA مفعّل</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Vendor KPI Cards -->
+      <div id="vendor-kpis" class="grid grid-cols-2 lg:grid-cols-4 gap-4"></div>
+
+      <!-- Add Product + Inventory Management -->
+      <div class="grid lg:grid-cols-12 gap-6">
+        <!-- Add New Product Form -->
+        <div class="lg:col-span-4 bg-white dark:bg-slate-900 rounded-2xl p-5 shadow-sm border border-slate-200/80 dark:border-slate-800 space-y-4">
+          <h3 class="font-extrabold text-base flex items-center gap-2">
+            <i data-lucide="plus-circle" class="w-5 h-5 text-brand-600 dark:text-brand-400"></i>
+            إضافة منتج جديد للمتجر
+          </h3>
+          <form id="add-product-form" class="space-y-3">
+            <div>
+              <label class="block text-xs font-bold mb-1 text-slate-600 dark:text-slate-300">اسم المنتج</label>
+              <input id="new-prod-name" required type="text" placeholder="مثال: سماعات لاسلكية احترافية" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none" />
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold mb-1 text-slate-600 dark:text-slate-300">التصنيف</label>
+                <select id="new-prod-cat" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none">
+                  <option value="إلكترونيات">إلكترونيات</option>
+                  <option value="أزياء">أزياء</option>
+                  <option value="كتب وتقنية">كتب وتقنية</option>
+                  <option value="منزل ذكي">منزل ذكي</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold mb-1 text-slate-600 dark:text-slate-300">الرمز التعبيري / الأيقونة</label>
+                <select id="new-prod-icon" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none">
+                  <option value="headphones">سماعات</option>
+                  <option value="laptop">لابتوب</option>
+                  <option value="smartphone">هاتف</option>
+                  <option value="watch">ساعة ذكية</option>
+                  <option value="book-open">كتاب</option>
+                  <option value="home">جهاز منزلي</option>
+                  <option value="shirt">ملابس</option>
+                </select>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold mb-1 text-slate-600 dark:text-slate-300">السعر ($)</label>
+                <input id="new-prod-price" required type="number" min="1" step="1" placeholder="120" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm ltr-num focus:ring-2 focus:ring-brand-500 focus:outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold mb-1 text-slate-600 dark:text-slate-300">المخزون</label>
+                <input id="new-prod-stock" required type="number" min="1" step="1" placeholder="25" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm ltr-num focus:ring-2 focus:ring-brand-500 focus:outline-none" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-bold mb-1 text-slate-600 dark:text-slate-300">وصف مختصر</label>
+              <textarea id="new-prod-desc" rows="2" required placeholder="مواصفات المنتج والضمان..." class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none"></textarea>
+            </div>
+            <div class="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-900 text-[11px] text-emerald-800 dark:text-emerald-300 flex items-start gap-2">
+              <i data-lucide="scan-line" class="w-4 h-4 shrink-0 mt-0.5"></i>
+              <span>يتم فحص امتداد الملف وحجمه ضد البرمجيات الخبيثة تلقائياً قبل رفعه إلى حاوية <span class="ltr-num font-bold">Amazon S3 + CloudFront</span>.</span>
+            </div>
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-brand-700 hover:bg-brand-800 text-white font-extrabold text-sm transition-colors flex items-center justify-center gap-2">
+              <i data-lucide="upload-cloud" class="w-4 h-4"></i> نشر المنتج في المتجر
+            </button>
+          </form>
+        </div>
+
+        <!-- Vendor Products & Stock Table -->
+        <div class="lg:col-span-8 bg-white dark:bg-slate-900 rounded-2xl p-5 shadow-sm border border-slate-200/80 dark:border-slate-800 space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="font-extrabold text-base flex items-center gap-2">
+              <i data-lucide="boxes" class="w-5 h-5 text-brand-600 dark:text-brand-400"></i>
+              إدارة المخزون والأسعار (منتجات التاجر فقط)
+            </h3>
+            <span class="text-xs text-slate-500">التعديلات تنعكس فوراً في المتجر</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm text-right">
+              <thead class="text-xs text-slate-500 bg-slate-50 dark:bg-slate-800/70">
+                <tr>
+                  <th class="p-3 rounded-r-xl">المنتج</th>
+                  <th class="p-3">التصنيف</th>
+                  <th class="p-3">السعر ($)</th>
+                  <th class="p-3">المخزون</th>
+                  <th class="p-3 rounded-l-xl">إجراء</th>
+                </tr>
+              </thead>
+              <tbody id="vendor-products-tbody" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Vendor Orders Table -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 shadow-sm border border-slate-200/80 dark:border-slate-800 space-y-3">
+        <h3 class="font-extrabold text-base flex items-center gap-2">
+          <i data-lucide="receipt" class="w-5 h-5 text-brand-600 dark:text-brand-400"></i>
+          طلبات متجرك والتقارير المالية (صافي بعد عمولة المنصة 5%)
+        </h3>
+        <div id="vendor-orders-container" class="overflow-x-auto"></div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: ADMIN & CLOUDWATCH MONITORING ==================== -->
+    <section id="view-admin" class="view-section hidden space-y-6">
+      <div class="bg-gradient-to-l from-slate-900 to-brand-950 text-white rounded-3xl p-6 sm:p-8 shadow-lg flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div class="space-y-1.5">
+          <div class="inline-flex items-center gap-2 text-xs font-bold px-3 py-1 rounded-full bg-amber-500/20 border border-amber-400/30 text-amber-300">
+            <i data-lucide="activity" class="w-3.5 h-3.5"></i>
+            Amazon CloudWatch · Auto-Scaling · Audit Trail (WORM)
+          </div>
+          <h2 class="text-2xl sm:text-3xl font-black">لوحة إدارة المنصة والمراقبة السحابية</h2>
+          <p class="text-sm text-slate-300">مراجعة طلبات انضمام التجار، مراقبة المعاملات والعمولات، ومحاكاة التوسع التلقائي أثناء مواسم التخفيضات.</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button id="simulate-spike-btn" type="button" class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-sm transition-colors flex items-center gap-2 shadow-lg shadow-amber-500/20">
+            <i data-lucide="zap" class="w-4 h-4"></i> محاكاة ذروة التخفيضات (Flash Sale)
+          </button>
+          <button id="reset-load-btn" type="button" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold text-sm transition-colors">
+            حمل طبيعي
+          </button>
+        </div>
+      </div>
+
+      <!-- Live Auto-Scaling Telemetry & Chart -->
+      <div class="grid lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-8 bg-white dark:bg-slate-900 rounded-2xl p-5 shadow-sm border border-slate-200/80 dark:border-slate-800 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="font-extrabold text-base flex items-center gap-2">
+                <i data-lucide="line-chart" class="w-5 h-5 text-brand-600 dark:text-brand-400"></i>
+                مراقبة الأداء والتوسع التلقائي (Elastic Beanstalk + CloudWatch)
+              </h3>
+              <p class="text-xs text-slate-500">يتم تشغيل خوادم EC2 إضافية تلقائياً عند ارتفاع الطلبات لضمان عدم توقف المتجر</p>
+            </div>
+            <div class="flex items-center gap-3 text-xs font-bold">
+              <span class="px-2.5 py-1 rounded-lg bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 ltr-num">EC2: <span id="metric-instances">2</span> Nodes</span>
+              <span class="px-2.5 py-1 rounded-lg bg-sky-100 dark:bg-sky-950 text-sky-700 dark:text-sky-300 ltr-num">Latency: <span id="metric-latency">42</span>ms</span>
+              <span class="px-2.5 py-1 rounded-lg bg-amber-100 dark:bg-amber-950 text-amber-700 dark:text-amber-300 ltr-num">CPU: <span id="metric-cpu">34</span>%</span>
+            </div>
+          </div>
+          <div class="relative h-72">
+            <canvas id="cloudwatch-chart"></canvas>
+          </div>
+        </div>
+
+        <!-- Immutable CloudWatch Audit Logs -->
+        <div class="lg:col-span-4 bg-slate-950 text-emerald-200 rounded-2xl p-5 border border-slate-800 flex flex-col space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="font-extrabold text-sm text-white flex items-center gap-2">
+              <i data-lucide="terminal" class="w-4 h-4 text-emerald-400"></i>
+              سجلات النظام الأمنية (WORM)
+            </h3>
+            <span class="text-[10px] px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-mono">Immutable</span>
+          </div>
+          <div id="audit-logs-feed" class="flex-1 max-h-64 overflow-y-auto space-y-2 text-xs font-mono pr-1"></div>
+          <div class="text-[11px] text-slate-400 pt-2 border-t border-slate-800">
+            تُشفّر السجلات بـ AES-256 وتُؤرشف تلقائياً بعد 90 يوماً لمدة عام كامل للتدقيق الأمني.
+          </div>
+        </div>
+      </div>
+
+      <!-- Pending Vendor Applications & Platform Transactions -->
+      <div class="grid lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-5 bg-white dark:bg-slate-900 rounded-2xl p-5 shadow-sm border border-slate-200/80 dark:border-slate-800 space-y-4">
+          <h3 class="font-extrabold text-base flex items-center gap-2">
+            <i data-lucide="user-check" class="w-5 h-5 text-brand-600 dark:text-brand-400"></i>
+            طلبات انضمام التجار الجدد
+          </h3>
+          <div id="pending-vendors-list" class="space-y-3"></div>
+        </div>
+
+        <div class="lg:col-span-7 bg-white dark:bg-slate-900 rounded-2xl p-5 shadow-sm border border-slate-200/80 dark:border-slate-800 space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="font-extrabold text-base flex items-center gap-2">
+              <i data-lucide="credit-card" class="w-5 h-5 text-brand-600 dark:text-brand-400"></i>
+              سجل المعاملات والعمولات (PCI-DSS Tokenized)
+            </h3>
+            <span id="admin-total-commission" class="text-xs font-extrabold px-3 py-1 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 ltr-num"></span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs text-right">
+              <thead class="bg-slate-50 dark:bg-slate-800 text-slate-500">
+                <tr>
+                  <th class="p-2.5 rounded-r-lg">رقم الطلب</th>
+                  <th class="p-2.5">العميل</th>
+                  <th class="p-2.5">رمز الدفع (Token)</th>
+                  <th class="p-2.5">الإجمالي</th>
+                  <th class="p-2.5 rounded-l-lg">عمولة المنصة (5%)</th>
+                </tr>
+              </thead>
+              <tbody id="admin-transactions-tbody" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 4: CLOUD ARCHITECTURE, COMPARISON & SECURITY ==================== -->
+    <section id="view-cloud" class="view-section hidden space-y-8">
+      <!-- Interactive AWS Architecture Diagram (Figure 1-1) -->
+      <div class="bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-200/80 dark:border-slate-800 space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <span class="text-xs font-bold text-brand-600 dark:text-brand-400">شكل (1-1) من تقرير المشروع</span>
+            <h2 class="text-2xl font-black mt-0.5">مخطط الربط وتدفق البيانات السحابي (AWS Cloud Architecture)</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">اضغط على أي خدمة سحابية لاستعراض دورها ومواصفات الأمان والتكامل الخاصة بها</p>
+          </div>
+          <span class="self-start sm:self-center px-3 py-1.5 rounded-xl bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 text-xs font-extrabold">
+            المزود المعتمد: Amazon Web Services (AWS)
+          </span>
+        </div>
+
+        <div class="grid lg:grid-cols-12 gap-6 items-start">
+          <!-- Interactive Flow Grid -->
+          <div class="lg:col-span-8 bg-slate-50 dark:bg-slate-950 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-center">
+              <!-- Users -->
+              <button type="button" data-arch="users" class="arch-node active-node text-right p-4 rounded-2xl bg-brand-950 text-white border-2 border-brand-700 shadow-md">
+                <div class="flex items-center justify-between mb-1">
+                  <span class="text-xs font-bold text-emerald-300">طبقة الدخول</span>
+                  <i data-lucide="users" class="w-4 h-4 text-emerald-400"></i>
+                </div>
+                <div class="font-extrabold text-sm">المستخدمون (متسوقون وتجار)</div>
+                <div class="text-[11px] text-emerald-200/80 ltr-num mt-1">HTTPS / TLS 1.3</div>
+              </button>
+
+              <!-- CloudFront + API Gateway -->
+              <div class="space-y-3">
+                <button type="button" data-arch="cloudfront" class="arch-node w-full text-right p-3.5 rounded-2xl bg-white dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-700">
+                  <div class="flex items-center justify-between">
+                    <span class="font-extrabold text-xs ltr-num text-brand-700 dark:text-brand-400">Amazon CloudFront</span>
+                    <i data-lucide="globe" class="w-4 h-4 text-brand-500"></i>
+                  </div>
+                  <div class="text-[11px] text-slate-500 mt-0.5">توزيع صور المنتجات والملفات الثابتة</div>
+                </button>
+                <button type="button" data-arch="apigateway" class="arch-node w-full text-right p-3.5 rounded-2xl bg-white dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-700">
+                  <div class="flex items-center justify-between">
+                    <span class="font-extrabold text-xs ltr-num text-brand-700 dark:text-brand-400">Amazon API Gateway</span>
+                    <i data-lucide="network" class="w-4 h-4 text-brand-500"></i>
+                  </div>
+                  <div class="text-[11px] text-slate-500 mt-0.5">إدارة الطلبات و Rate Limiting</div>
+                </button>
+              </div>
+
+              <!-- Elastic Beanstalk + Cognito -->
+              <div class="space-y-3">
+                <button type="button" data-arch="beanstalk" class="arch-node w-full text-right p-3.5 rounded-2xl bg-emerald-50 dark:bg-emerald-950/50 border-2 border-emerald-300 dark:border-emerald-800">
+                  <div class="flex items-center justify-between">
+                    <span class="font-extrabold text-xs ltr-num text-emerald-800 dark:text-emerald-300">Elastic Beanstalk</span>
+                    <i data-lucide="cpu" class="w-4 h-4 text-emerald-600"></i>
+                  </div>
+                  <div class="text-[11px] text-slate-600 dark:text-slate-300 mt-0.5">EC2 + Auto Scaling منطق المتجر</div>
+                </button>
+                <button type="button" data-arch="cognito" class="arch-node w-full text-right p-3.5 rounded-2xl bg-white dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-700">
+                  <div class="flex items-center justify-between">
+                    <span class="font-extrabold text-xs ltr-num text-brand-700 dark:text-brand-400">Cognito & AWS IAM</span>
+                    <i data-lucide="key-round" class="w-4 h-4 text-amber-500"></i>
+                  </div>
+                  <div class="text-[11px] text-slate-500 mt-0.5">المصادقة (MFA) وصلاحيات RBAC</div>
+                </button>
+              </div>
+            </div>
+
+            <!-- Data & Monitoring Tier -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 border-t border-dashed border-slate-300 dark:border-slate-700">
+              <button type="button" data-arch="s3" class="arch-node text-right p-3.5 rounded-2xl bg-white dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-700">
+                <div class="flex items-center justify-between">
+                  <span class="font-extrabold text-xs ltr-num text-brand-700 dark:text-brand-400">Amazon S3</span>
+                  <i data-lucide="hard-drive" class="w-4 h-4 text-brand-500"></i>
+                </div>
+                <div class="text-[11px] text-slate-500 mt-0.5">الصور + فواتير PDF المشفرة</div>
+              </button>
+
+              <button type="button" data-arch="rds" class="arch-node text-right p-3.5 rounded-2xl bg-white dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-700">
+                <div class="flex items-center justify-between">
+                  <span class="font-extrabold text-xs ltr-num text-brand-700 dark:text-brand-400">RDS PostgreSQL</span>
+                  <i data-lucide="database" class="w-4 h-4 text-brand-500"></i>
+                </div>
+                <div class="text-[11px] text-slate-500 mt-0.5">المعاملات و Metadata (Multi-AZ)</div>
+              </button>
+
+              <button type="button" data-arch="cloudwatch" class="arch-node text-right p-3.5 rounded-2xl bg-sky-50 dark:bg-sky-950/40 border-2 border-sky-200 dark:border-sky-800">
+                <div class="flex items-center justify-between">
+                  <span class="font-extrabold text-xs ltr-num text-sky-800 dark:text-sky-300">Amazon CloudWatch</span>
+                  <i data-lucide="activity" class="w-4 h-4 text-sky-600"></i>
+                </div>
+                <div class="text-[11px] text-slate-600 dark:text-slate-300 mt-0.5">مراقبة الأداء والسجلات والتنبيهات</div>
+              </button>
+            </div>
+          </div>
+
+          <!-- Selected Node Inspector -->
+          <div id="arch-inspector" class="lg:col-span-4 rounded-2xl bg-gradient-to-b from-emerald-50 to-white dark:from-slate-800 dark:to-slate-900 p-5 border border-emerald-200 dark:border-slate-700 space-y-3"></div>
+        </div>
+      </div>
+
+      <!-- Cloud Provider Comparison Table (AWS vs GCP vs Azure) -->
+      <div class="bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-200/80 dark:border-slate-800 space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <span class="text-xs font-bold text-brand-600 dark:text-brand-400">جدول (1-1) — المقارنة الفنية واتخاذ القرار</span>
+            <h3 class="text-xl font-black">مقارنة مزودي الخدمات السحابية (AWS · GCP · Microsoft Azure)</h3>
+          </div>
+          <div class="flex gap-2">
+            <button type="button" data-provider-hl="all" class="provider-hl-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-brand-700 text-white">الكل</button>
+            <button type="button" data-provider-hl="aws" class="provider-hl-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 dark:bg-slate-800">تمييز AWS</button>
+          </div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs sm:text-sm text-right border-collapse">
+            <thead>
+              <tr class="bg-brand-950 text-white">
+                <th class="p-3.5 rounded-r-xl">المتطلب التقني</th>
+                <th class="p-3.5">AWS (المختار)</th>
+                <th class="p-3.5">Google Cloud (GCP)</th>
+                <th class="p-3.5">Microsoft Azure</th>
+                <th class="p-3.5 rounded-l-xl">القرار والمبرر الفني</th>
+              </tr>
+            </thead>
+            <tbody id="comparison-tbody" class="divide-y divide-slate-200 dark:divide-slate-800"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Data Classification & 6 Security Controls -->
+      <div class="grid lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-7 bg-white dark:bg-slate-900 rounded-3xl p-6 shadow-sm border border-slate-200/80 dark:border-slate-800 space-y-4">
+          <h3 class="text-lg font-black flex items-center gap-2">
+            <i data-lucide="shield-alert" class="w-5 h-5 text-brand-600 dark:text-brand-400"></i>
+            تحليل طبيعة البيانات والسياسة الأمنية (5 فئات)
+          </h3>
+          <div id="data-policy-tabs" class="flex flex-wrap gap-2"></div>
+          <div id="data-policy-content" class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-3"></div>
+        </div>
+
+        <div class="lg:col-span-5 bg-white dark:bg-slate-900 rounded-3xl p-6 shadow-sm border border-slate-200/80 dark:border-slate-800 space-y-4">
+          <h3 class="text-lg font-black flex items-center gap-2">
+            <i data-lucide="lock-keyhole" class="w-5 h-5 text-brand-600 dark:text-brand-400"></i>
+            الضوابط الأمنية الإضافية (6 ضوابط)
+          </h3>
+          <div id="security-controls-list" class="space-y-2.5"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 5: PROJECT TEAM & DESIGNERS ==================== -->
+    <section id="view-team" class="view-section hidden space-y-8">
+      <div class="bg-gradient-to-l from-brand-950 via-brand-900 to-slate-900 text-white rounded-3xl p-8 sm:p-10 shadow-xl text-center space-y-4">
+        <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-emerald-500/20 border border-emerald-400/30 text-emerald-300 text-xs font-bold">
+          جامعة السعيدة — كلية الحاسوب وتكنولوجيا المعلومات
+        </div>
+        <h2 class="text-3xl sm:text-4xl font-black">فريق التصميم وإعداد المشروع</h2>
+        <p class="text-slate-300 max-w-2xl mx-auto text-sm sm:text-base">
+          المشروع النهائي لمادة <strong class="text-white">الحوسبة السحابية عملي (IT3 2025/2026)</strong> — تصميم وتنفيذ البنية التحتية السحابية ومنصة المتجر الإلكتروني متعدد التجار.
+        </p>
+      </div>
+
+      <!-- Designers Cards -->
+      <div class="grid md:grid-cols-3 gap-6">
+        <div class="bg-white dark:bg-slate-900 rounded-3xl p-6 shadow-sm border border-slate-200/80 dark:border-slate-800 text-center space-y-4 hover:shadow-md transition-shadow">
+          <div class="w-20 h-20 mx-auto rounded-2xl bg-gradient-to-br from-brand-800 to-emerald-500 text-white flex items-center justify-center text-2xl font-black shadow-lg shadow-emerald-600/20">
+            إ م
+          </div>
+          <div>
+            <span class="text-xs font-bold px-3 py-1 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300">مصمم ومعد المشروع</span>
+            <h3 class="text-xl font-black mt-3">إياد أحمد المصقري</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">تصميم البنية التحتية السحابية وتحليل السياسات الأمنية</p>
+          </div>
+          <div class="pt-3 border-t border-slate-100 dark:border-slate-800 flex flex-wrap justify-center gap-1.5 text-[11px] font-bold text-slate-600 dark:text-slate-300">
+            <span class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800">AWS Architecture</span>
+            <span class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800">Security & IAM</span>
+          </div>
+        </div>
+
+        <div class="bg-white dark:bg-slate-900 rounded-3xl p-6 shadow-sm border-2 border-brand-500/40 text-center space-y-4 hover:shadow-md transition-shadow relative">
+          <div class="w-20 h-20 mx-auto rounded-2xl bg-gradient-to-br from-emerald-600 to-teal-800 text-white flex items-center justify-center text-2xl font-black shadow-lg shadow-emerald-600/20">
+            ع خ
+          </div>
+          <div>
+            <span class="text-xs font-bold px-3 py-1 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300">مصمم ومعد المشروع</span>
+            <h3 class="text-xl font-black mt-3">عبدالرحمن نبيل خشافة</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">تصميم وتطوير المنصة المتكاملة وتكامل الخدمات السحابية</p>
+          </div>
+          <div class="pt-3 border-t border-slate-100 dark:border-slate-800 flex flex-wrap justify-center gap-1.5 text-[11px] font-bold text-slate-600 dark:text-slate-300">
+            <span class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800">UI/UX & Frontend</span>
+            <span class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800">Cloud Deployment</span>
+          </div>
+        </div>
+
+        <div class="bg-white dark:bg-slate-900 rounded-3xl p-6 shadow-sm border border-slate-200/80 dark:border-slate-800 text-center space-y-4 hover:shadow-md transition-shadow">
+          <div class="w-20 h-20 mx-auto rounded-2xl bg-gradient-to-br from-teal-700 to-cyan-600 text-white flex items-center justify-center text-2xl font-black shadow-lg shadow-teal-600/20">
+            م إ
+          </div>
+          <div>
+            <span class="text-xs font-bold px-3 py-1 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300">مصمم ومعد المشروع</span>
+            <h3 class="text-xl font-black mt-3">مازن أحمد الإسبيلي</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">المقارنة الفنية بين المزودين وإدارة قواعد البيانات والنسخ الاحتياطي</p>
+          </div>
+          <div class="pt-3 border-t border-slate-100 dark:border-slate-800 flex flex-wrap justify-center gap-1.5 text-[11px] font-bold text-slate-600 dark:text-slate-300">
+            <span class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800">RDS & S3 Strategy</span>
+            <span class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800">Cloud Comparison</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Supervisor Card -->
+      <div class="max-w-xl mx-auto bg-white dark:bg-slate-900 rounded-3xl p-6 shadow-sm border border-emerald-200 dark:border-emerald-900 flex flex-col sm:flex-row items-center gap-5 text-center sm:text-right">
+        <div class="w-16 h-16 rounded-2xl bg-amber-100 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 flex items-center justify-center shrink-0">
+          <i data-lucide="award" class="w-8 h-8"></i>
+        </div>
+        <div>
+          <div class="text-xs font-bold text-amber-600 dark:text-amber-400">إشراف أكاديمي (SUPERVISION)</div>
+          <h3 class="text-xl font-black mt-0.5">د. أنور سكران</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">كلية الحاسوب وتكنولوجيا المعلومات — جامعة السعيدة · العام الدراسي 2025/2026</p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Persistent Footer with Project Designers -->
+  <footer class="mt-12 bg-slate-900 text-slate-300 border-t border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 grid md:grid-cols-3 gap-6 items-center">
+      <div class="space-y-1.5">
+        <div class="font-black text-white text-lg flex items-center gap-2">
+          <i data-lucide="cloud" class="w-5 h-5 text-emerald-400"></i> سحاب مارت (CloudMart)
+        </div>
+        <p class="text-xs text-slate-400 leading-relaxed">
+          منصة متجر إلكتروني متعدد التجار مبنية وفق تقرير تصميم البنية التحتية السحابية (AWS) — جامعة السعيدة.
+        </p>
+      </div>
+      <div class="space-y-1.5 text-xs">
+        <div class="font-extrabold text-emerald-400">المصممون ومعدو المشروع:</div>
+        <div class="text-slate-200 font-semibold">1. إياد أحمد المصقري</div>
+        <div class="text-slate-200 font-semibold">2. عبدالرحمن نبيل خشافة</div>
+        <div class="text-slate-200 font-semibold">3. مازن أحمد الإسبيلي</div>
+      </div>
+      <div class="space-y-1.5 text-xs md:text-left">
+        <div class="font-extrabold text-amber-400">بإشراف: د. أنور سكران</div>
+        <div class="text-slate-400">كلية الحاسوب وتكنولوجيا المعلومات — IT3 (2025/2026)</div>
+        <div class="text-emerald-400/90 ltr-num">AWS · RDS Multi-AZ · S3 · CloudFront · TLS 1.3</div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== SLIDE-OVER CART DRAWER ==================== -->
+  <div id="cart-drawer-backdrop" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm">
+    <div class="fixed inset-y-0 left-0 max-w-md w-full bg-white dark:bg-slate-900 shadow-2xl flex flex-col">
+      <div class="p-5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <h3 class="font-black text-lg flex items-center gap-2">
+          <i data-lucide="shopping-cart" class="w-5 h-5 text-brand-600"></i> سلة المشتريات
+        </h3>
+        <button id="close-cart-btn" type="button" class="p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div id="cart-items-container" class="flex-1 overflow-y-auto p-5 space-y-3"></div>
+      <div class="p-5 border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/60 space-y-3">
+        <div class="flex gap-2">
+          <input id="coupon-input" type="text" placeholder="كود الخصم (جرب: SAHAB10)" class="flex-1 px-3 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs focus:outline-none" />
+          <button id="apply-coupon-btn" type="button" class="px-3.5 py-2 rounded-xl bg-slate-800 dark:bg-slate-700 text-white text-xs font-bold">تطبيق</button>
+        </div>
+        <div class="space-y-1 text-sm">
+          <div class="flex justify-between text-slate-500"><span>المجموع الفرعي</span><span id="cart-subtotal" class="ltr-num font-bold">$0</span></div>
+          <div id="cart-discount-row" class="hidden flex justify-between text-emerald-600"><span>خصم الكوبون (10%)</span><span id="cart-discount" class="ltr-num font-bold">-$0</span></div>
+          <div class="flex justify-between text-slate-500"><span>الشحن السريع</span><span id="cart-shipping" class="ltr-num font-bold">$0</span></div>
+          <div class="flex justify-between text-base font-black pt-2 border-t border-slate-200 dark:border-slate-800">
+            <span>الإجمالي</span><span id="cart-total" class="ltr-num text-brand-700 dark:text-brand-400">$0</span>
+          </div>
+        </div>
+        <button id="proceed-checkout-btn" type="button" class="w-full py-3 rounded-xl bg-brand-700 hover:bg-brand-800 text-white font-extrabold text-sm transition-colors flex items-center justify-center gap-2">
+          <i data-lucide="shield-check" class="w-4 h-4"></i> إتمام الدفع الإلكتروني الآمن
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== CHECKOUT MODAL (PCI-DSS TOKENIZATION) ==================== -->
+  <div id="checkout-modal" class="hidden fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 dark:border-slate-800 space-y-5 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h3 class="font-black text-lg flex items-center gap-2">
+          <i data-lucide="lock" class="w-5 h-5 text-emerald-600"></i> بوابة الدفع الآمنة (TLS 1.3)
+        </h3>
+        <button id="close-checkout-btn" type="button" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-900 text-xs text-emerald-800 dark:text-emerald-300">
+        لا يتم تخزين أرقام البطاقات البنكية داخل النظام؛ تعتمد المنصة على الرموز البديلة (<strong>Tokenization</strong>) عبر بوابة دفع متوافقة مع <strong>PCI-DSS</strong>.
+      </div>
+      <form id="checkout-form" class="space-y-3.5">
+        <div>
+          <label class="block text-xs font-bold mb-1">اسم المستلم الكامل</label>
+          <input id="chk-name" required type="text" value="عميل سحاب مارت" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold mb-1">رقم الهاتف</label>
+            <input id="chk-phone" required type="text" value="777123456" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm ltr-num focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1">المدينة / عنوان التوصيل</label>
+            <input id="chk-address" required type="text" value="إب — شارع تعز" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold mb-1">طريقة الدفع</label>
+          <select id="chk-method" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none">
+            <option value="بطاقة بنكية (PCI-DSS Token)">بطاقة بنكية (PCI-DSS Token)</option>
+            <option value="محفظة إلكترونية فورية">محفظة إلكترونية فورية</option>
+            <option value="الدفع عند الاستلام">الدفع عند الاستلام</option>
+          </select>
+        </div>
+        <div class="flex items-center justify-between p-3.5 rounded-xl bg-slate-100 dark:bg-slate-800 font-extrabold text-sm">
+          <span>المبلغ المطلوب سداده</span>
+          <span id="chk-total-display" class="ltr-num text-brand-700 dark:text-brand-400 text-lg">$0</span>
+        </div>
+        <button type="submit" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm transition-colors flex items-center justify-center gap-2">
+          <i data-lucide="check-circle" class="w-4 h-4"></i> تأكيد الطلب وإصدار فاتورة PDF
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== PDF INVOICE MODAL ==================== -->
+  <div id="invoice-modal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-xl w-full shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden max-h-[90vh] flex flex-col">
+      <div class="p-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between no-print">
+        <span class="font-extrabold text-sm flex items-center gap-2 text-brand-700 dark:text-brand-400">
+          <i data-lucide="file-text" class="w-4 h-4"></i> فاتورة إلكترونية (PDF — S3 Private Bucket)
+        </span>
+        <div class="flex items-center gap-2">
+          <button id="print-invoice-btn" type="button" class="px-3.5 py-1.5 rounded-lg bg-brand-700 hover:bg-brand-800 text-white text-xs font-bold flex items-center gap-1.5">
+            <i data-lucide="printer" class="w-3.5 h-3.5"></i> طباعة / حفظ PDF
+          </button>
+          <button id="close-invoice-btn" type="button" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+      </div>
+      <div id="invoice-print-area" class="p-6 overflow-y-auto space-y-5 text-slate-900 dark:text-slate-100"></div>
+    </div>
+  </div>
+
+  <!-- ==================== COMPARE PRODUCTS MODAL ==================== -->
+  <div id="compare-modal" class="hidden fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-4xl w-full p-6 shadow-2xl border border-slate-200 dark:border-slate-800 space-y-4 max-h-[88vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h3 class="font-black text-lg flex items-center gap-2">
+          <i data-lucide="scale" class="w-5 h-5 text-amber-500"></i> مقارنة المنتجات بين التجار
+        </h3>
+        <button id="close-compare-btn" type="button" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div id="compare-content"></div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast-container" class="fixed bottom-5 left-5 z-50 space-y-2 pointer-events-none"></div>
+
+  <script>
+    // ==================== INITIAL GROUNDED DATA & STATE ====================
+    const initialVendors = [
+      { id: 'v1', name: 'تقنية السعيدة للإلكترونيات', category: 'إلكترونيات', rating: 4.9, sales: 412, city: 'إب', verified: true, badgeColor: 'from-emerald-600 to-teal-700' },
+      { id: 'v2', name: 'واحة المنزل الذكي', category: 'منزل ذكي', rating: 4.8, sales: 285, city: 'صنعاء', verified: true, badgeColor: 'from-sky-600 to-indigo-700' },
+      { id: 'v3', name: 'متجر الأصالة للأزياء', category: 'أزياء', rating: 4.7, sales: 340, city: 'تعز', verified: true, badgeColor: 'from-amber-600 to-orange-700' },
+      { id: 'v4', name: 'دار الحكمة للكتب والتقنية', category: 'كتب وتقنية', rating: 4.9, sales: 198, city: 'عدن', verified: true, badgeColor: 'from-violet-600 to-purple-700' }
+    ];
+
+    const initialProducts = [
+      { id: 'p1', vendorId: 'v1', name: 'لابتوب CloudBook Pro 15', category: 'إلكترونيات', price: 890, oldPrice: 980, stock: 14, rating: 4.9, warranty: 'سنتان', shipping: 'شحن مجاني خلال 24 ساعة', icon: 'laptop', gradient: 'from-emerald-500/20 to-teal-500/10', desc: 'معالج حديث، ذاكرة 16GB RAM، قرص NVMe 512GB مناسب للمطورين وطلاب الحوسبة.' },
+      { id: 'p2', vendorId: 'v1', name: 'سماعات عزل ضوضاء Studio ANC', category: 'إلكترونيات', price: 145, oldPrice: 175, stock: 32, rating: 4.8, warranty: 'سنة واحدة', shipping: 'توصيل سريع 48 ساعة', icon: 'headphones', gradient: 'from-cyan-500/20 to-emerald-500/10', desc: 'عزل ضوضاء نشط، بطارية تدوم 40 ساعة مع صوت نقي للمكالمات والموسيقى.' },
+      { id: 'p3', vendorId: 'v2', name: 'نظام إضاءة ذكي Wi-Fi متكامل', category: 'منزل ذكي', price: 78, oldPrice: 95, stock: 26, rating: 4.7, warranty: 'سنة واحدة', shipping: 'توصيل خلال 48 ساعة', icon: 'home', gradient: 'from-sky-500/20 to-indigo-500/10', desc: 'تحكم كامل عبر الهاتف والأوامر الصوتية مع جدولة ذكية لتوفير الطاقة.' },
+      { id: 'p4', vendorId: 'v2', name: 'كاميرا أمان سحابية 4K مشفرة', category: 'منزل ذكي', price: 115, oldPrice: 140, stock: 19, rating: 4.9, warranty: 'سنتان', shipping: 'شحن مجاني', icon: 'shield', gradient: 'from-teal-500/20 to-sky-500/10', desc: 'تشفير AES-256 للتسجيلات، رؤية ليلية ملونة، وتنبيهات فورية للحركة.' },
+      { id: 'p5', vendorId: 'v3', name: 'ساعة ذكية رياضية Titan Fit', category: 'أزياء', price: 129, oldPrice: 155, stock: 21, rating: 4.8, warranty: 'سنة واحدة', shipping: 'توصيل خلال 24 ساعة', icon: 'watch', gradient: 'from-amber-500/20 to-orange-500/10', desc: 'شاشة AMOLED، مقاومة للماء 5ATM، وتتبع دقيق للنبض والتمارين الرياضية.' },
+      { id: 'p6', vendorId: 'v3', name: 'حقيبة ظهر عملية للابتوب مقاومة للماء', category: 'أزياء', price: 48, oldPrice: 60, stock: 45, rating: 4.6, warranty: '6 أشهر', shipping: 'توصيل خلال 48 ساعة', icon: 'briefcase', gradient: 'from-orange-500/20 to-rose-500/10', desc: 'تصميم عصري مريح للظهر مع منفذ شحن USB وجيوب مبطنة آمنة.' },
+      { id: 'p7', vendorId: 'v4', name: 'مرجع هندسة الحوسبة السحابية AWS', category: 'كتب وتقنية', price: 36, oldPrice: 45, stock: 38, rating: 5.0, warranty: 'نسخة أصلية', shipping: 'توصيل فوري', icon: 'book-open', gradient: 'from-violet-500/20 to-purple-500/10', desc: 'دليل عملي شامل لتصميم البنى التحتية القابلة للتوسع التلقائي والأمان السحابي.' },
+      { id: 'p8', vendorId: 'v1', name: 'هاتف ذكي Nova 5G سعة 256GB', category: 'إلكترونيات', price: 460, oldPrice: 510, stock: 11, rating: 4.8, warranty: 'سنتان', shipping: 'شحن مجاني خلال 24 ساعة', icon: 'smartphone', gradient: 'from-emerald-600/20 to-cyan-500/10', desc: 'شاشة 120Hz، شحن فائق السرعة 67W، وكاميرا احترافية عالية الدقة.' }
+    ];
+
+    const initialPendingVendors = [
+      { id: 'pv1', name: 'متجر النخبة للقهوة المختصة', owner: 'أحمد العولقي', category: 'منتجات محلية', city: 'إب', docStatus: 'تم فحص السجل التجاري (S3 Private)' },
+      { id: 'pv2', name: 'تك زون لملحقات الألعاب', owner: 'سالم الحداد', category: 'إلكترونيات', city: 'صنعاء', docStatus: 'تم التحقق من الهوية + MFA جاهز' }
+    ];
+
+    const initialOrders = [
+      {
+        id: 'ORD-2026-8410',
+        date: '2026-12-08 19:20',
+        customer: 'طارق المنصوري',
+        phone: '771223344',
+        address: 'إب — الدائري الغربي',
+        method: 'بطاقة بنكية (PCI-DSS Token)',
+        token: 'tok_pci_9f8a21c4e7',
+        statusStep: 2, // 0: received, 1: preparing, 2: shipped, 3: delivered
+        items: [
+          { productId: 'p2', vendorId: 'v1', name: 'سماعات عزل ضوضاء Studio ANC', price: 145, qty: 1 },
+          { productId: 'p7', vendorId: 'v4', name: 'مرجع هندسة الحوسبة السحابية AWS', price: 36, qty: 1 }
+        ],
+        subtotal: 181,
+        discount: 0,
+        shipping: 0,
+        total: 181
+      }
+    ];
+
+    const archNodesData = {
+      users: {
+        title: 'طبقة الدخول — المستخدمون (متسوقون وتجار)',
+        badge: 'HTTPS / TLS 1.3',
+        desc: 'تصل جميع طلبات المتسوقين والتجار والمشرفين عبر اتصال مشفر بالكامل ببروتوكول TLS 1.3 لحماية البيانات أثناء النقل ومنع التنصت.',
+        specs: ['تشفير النقل الإلزامي HTTPS / TLS 1.3', 'دعم المتصفح وتطبيق الجوال', 'حماية فورية ضد هجمات MITM']
+      },
+      cloudfront: {
+        title: 'Amazon CloudFront (CDN)',
+        badge: 'توزيع المحتوى العالمي',
+        desc: 'شبكة توزيع محتوى عالمية ترتبط مباشرة بـ Amazon S3 لتسريع عرض صور المنتجات والملفات الثابتة من أقرب نقطة حافة (Edge Location) وتقليل الضغط على الخوادم.',
+        specs: ['تكامل مباشر مع AWS WAF للحماية', 'إبقاء فواتير PDF خاصة ومعزولة', 'تقليل زمن الاستجابة (Latency) للمتسوقين']
+      },
+      apigateway: {
+        title: 'Amazon API Gateway',
+        badge: 'بوابة الواجهات و Rate Limiting',
+        desc: 'تستقبل طلبات العمليات الديناميكية (تسجيل الدخول، السلة، الدفع) وتطبق تحديد معدل الطلبات (Rate Limiting) لمنع هجمات الضغط والربط الآمن مع بوابات الدفع والشحن.',
+        specs: ['التحقق من الجلسات عبر Amazon Cognito', 'توقيع رقمي لطلبات بوابات الدفع', 'حماية ضد هجمات DDoS والضغط العالي']
+      },
+      cognito: {
+        title: 'Amazon Cognito & AWS IAM',
+        badge: 'إدارة الهوية والصلاحيات',
+        desc: 'فصل كامل بين مصادقة مستخدمي المتجر (العملاء والتجار عبر Cognito مع MFA) وصلاحيات موارد السحابة (عبر AWS IAM ومبدأ أقل صلاحية Least Privilege).',
+        specs: ['تجزئة كلمات المرور بـ Argon2 / bcrypt + Salt', 'رموز جلسات JWT قصيرة الأمد قابلة للإلغاء الفوري', 'تطبيق RBAC لعزل بيانات كل تاجر']
+      },
+      beanstalk: {
+        title: 'AWS Elastic Beanstalk (EC2 + Auto Scaling)',
+        badge: 'طبقة التشغيل والمعالجة',
+        desc: 'منصة مُدارة لاستضافة منطق المتجر والطلبات وتوسيع الموارد تلقائياً (Auto Scaling) أثناء مواسم التخفيضات والعروض دون توقف أو بطء في الاستجابة.',
+        specs: ['يقلل عبء إدارة الخوادم', 'سياسات اتصال صريحة عبر Security Groups', 'توسع تلقائي مرتبط بتنبيهات CloudWatch']
+      },
+      s3: {
+        title: 'Amazon S3 (Object Storage)',
+        badge: 'متانة 99.999999999%',
+        desc: 'فصل تخزين الملفات الكبيرة (صور المنتجات وفواتير PDF ووثائق التجار) عن قاعدة البيانات العلائقية، مع حاويات خاصة (Private Buckets) للفواتير وروابط مؤقتة موقعة (Pre-signed URLs).',
+        specs: ['تشفير تلقائي Server-Side AES-256', 'تفعيل Versioning و Cross-Region Replication', 'فحص الملفات المرفوعة ضد البرمجيات الخبيثة']
+      },
+      rds: {
+        title: 'Amazon RDS (PostgreSQL Multi-AZ)',
+        badge: 'قاعدة البيانات العلائقية',
+        desc: 'تحفظ البيانات المنظمة (العملاء، التجار، المنتجات، الطلبات، المعاملات، وبيانات الملفات الوصفية Metadata) داخل شبكة فرعية خاصة (Private Subnet) داخل VPC معزولة عن الإنترنت العام.',
+        specs: ['دقة المعاملات المالية ACID وتوافر مستمر Multi-AZ', 'نسخ احتياطي يومي 30 يوماً + PITR كل 5 دقائق', 'تشفير AES-256 بمفاتيح KMS مُدارة']
+      },
+      cloudwatch: {
+        title: 'Amazon CloudWatch (Monitoring & Logs)',
+        badge: 'المراقبة والتنبيه اللحظي',
+        desc: 'يجمع سجلات جميع الطبقات ومقاييس الأداء لحظياً لإطلاق التنبيهات الأمنية، رصد أعطال الدفع أو محاولات الاختراق فوراً، وتفعيل التوسع التلقائي عند ارتفاع الحمل.',
+        specs: ['سياسة منع التعديل أو الحذف (Immutability / WORM)', 'تصفية آلية لمنع تسرب كلمات المرور في السجلات', 'أرشفة باردة بعد 90 يوماً لمدة عام كامل']
+      }
+    };
+
+    const comparisonData = [
+      { req: 'تشغيل التطبيق (Compute)', aws: 'AWS Elastic Beanstalk (EC2 Auto Scaling) — منصة مُدارة وتوسيع تلقائي', gcp: 'Google App Engine — توسع مرن حسب الطلب', azure: 'Azure App Service — استضافة مُدارة وتكامل مايكروسوفت', decision: 'AWS: يقلل عبء إدارة الخوادم ويضمن توسعاً تلقائياً مستقراً أثناء ذروة الطلبات.' },
+      { req: 'قواعد البيانات (Database)', aws: 'Amazon RDS (PostgreSQL) — Multi-AZ ونسخ احتياطي و PITR', gcp: 'Cloud SQL (PostgreSQL) — إدارة مؤتمتة وتكامل تحليلات جوجل', azure: 'Azure Database for PostgreSQL — ضبط ذكي واكتشاف تهديدات AI', decision: 'AWS: معاملات البيع والمخزون والعمولات تتطلب دقة ACID وتوافراً مستمراً دون توقف.' },
+      { req: 'تخزين الملفات (Storage)', aws: 'Amazon S3 — متانة 99.999999999% و Versioning وأرشفة تلقائية', gcp: 'Google Cloud Storage — تخزين كائنات سريع وإدارة دورة الحياة', azure: 'Azure Blob Storage — طبقات وصول متدرجة التكلفة', decision: 'AWS: مثالي لفصل آلاف صور المنتجات وفواتير PDF بموثوقية عالية وتكلفة منخفضة.' },
+      { req: 'إدارة الهوية والوصول (IAM)', aws: 'AWS IAM + Amazon Cognito — فصل صلاحيات الموارد ومصادقة MFA', gcp: 'Google Cloud IAM — إدارة مركزية هرمية للصلاحيات', azure: 'Microsoft Entra ID & RBAC — هويات مؤسسية و SSO', decision: 'AWS: الفصل بين مصادقة مستخدمي المتجر وصلاحيات موارد السحابة يوفر أماناً وتنظيماً أعلى.' },
+      { req: 'بوابة الواجهات (API Gateway)', aws: 'Amazon API Gateway — Rate Limiting وحماية من الضغط', gcp: 'Google Cloud API Gateway — إدارة واجهات API بسهولة', azure: 'Azure API Management — نشر وتأمين مع بوابة مطورين', decision: 'AWS: لتنظيم طلبات الموقع والجوال والربط الآمن مع بوابات الدفع والشحن ومنع الضغط.' },
+      { req: 'توزيع المحتوى (CDN)', aws: 'Amazon CloudFront — شبكة عالمية وتكامل S3 وحماية AWS WAF', gcp: 'Google Cloud CDN — زمن استجابة منخفض على شبكة جوجل', azure: 'Azure Front Door — تسريع وتوجيه وحماية التطبيقات', decision: 'AWS: يرتبط مباشرة بـ S3 لتسريع عرض الصور وتقليل الضغط مع إبقاء الفواتير خاصة.' },
+      { req: 'المراقبة والسجلات (Monitoring)', aws: 'Amazon CloudWatch — مقاييس وسجلات لحظية وربط بـ Auto Scaling', gcp: 'Cloud Monitoring & Logging — تحليل سريع ومراقبة شاملة', azure: 'Azure Monitor & Log Analytics — تتبع تفصيلي وتحليل متقدم', decision: 'AWS: لرصد أعطال الدفع أو محاولات الاختراق فوراً وتفعيل التوسع التلقائي عند ارتفاع الحمل.' }
+    ];
+
+    const dataPolicies = [
+      { id: 'users', title: 'بيانات المستخدمين', level: 'مرتفعة الحساسية', color: 'amber', desc: 'تشمل أسماء العملاء والتجار، أرقام الهواتف، البريد الإلكتروني، وعناوين التوصيل. تسربها ينتهك الخصوصية ويُضعف الثقة.', encryption: ['تشفير AES-256 أثناء التخزين بمفاتيح KMS مُدارة.', 'تشفير أثناء النقل عبر HTTPS / TLS 1.3.', 'صلاحيات وصول دقيقة RBAC لكل تاجر على طلبات متجره فقط.'], backup: 'نسخ احتياطي يومي آلي لمدة 30 يوماً مع Point-in-Time Recovery واختبار دوري للاستعادة.' },
+      { id: 'creds', title: 'بيانات تسجيل الدخول', level: 'عالية الحساسية جداً (حرجة)', color: 'rose', desc: 'تسربها يتيح للمهاجمين انتحال هوية العملاء أو التجار أو المشرفين وتنفيذ طلبات احتيالية.', encryption: ['منع تخزين كلمات المرور كنص صريح مطلقاً؛ تجزئتها بـ Argon2 أو bcrypt + Salt.', 'حماية جميع طلبات الدخول عبر HTTPS / TLS 1.3.', 'تشفير رموز الجلسات JWT بمدة صلاحية قصيرة ودعم الإلغاء الفوري.'], backup: 'نسخ احتياطي مشفر ومقيد الصلاحيات مع سياسة استجابة فورية لإلغاء الجلسات وإعادة تعيين كلمات المرور.' },
+      { id: 'tx', title: 'بيانات المعاملات', level: 'عالية الحساسية جداً (حرجة)', color: 'rose', desc: 'تفاصيل الطلبات، المبالغ المدفوعة، حالة السداد، وعمولات التجار (بدون تخزين أرقام البطاقات؛ الاعتماد على PCI-DSS Tokenization).', encryption: ['تشفير قاعدة بيانات المعاملات بـ AES-256 ومفاتيح KMS.', 'TLS 1.3 أثناء النقل مع توقيع رقمي لطلبات بوابات الدفع.', 'تقييد تعديل حالات الدفع بحسابات خدمية مخوّلة مع Audit Trail كامل.'], backup: 'تكرار متزامن Multi-AZ Replication ونسخ احتياطي آلي مع PITR كل 5 دقائق لضمان عدم فقدان أي عملية شراء.' },
+      { id: 'files', title: 'الملفات والمستندات', level: 'متوسطة إلى مرتفعة', color: 'sky', desc: 'صور المنتجات العامة (متوسطة) وفواتير الشراء PDF ووثائق التحقق والسجلات التجارية للتجار (مرتفعة).', encryption: ['تشفير تلقائي Server-Side AES-256 داخل Amazon S3.', 'HTTPS / TLS 1.3 أثناء الرفع والتنزيل.', 'فصل الفواتير والوثائق في Private Buckets والتحميل فقط عبر Pre-signed URLs مؤقتة.'], backup: 'تفعيل Versioning لاستعادة المحذوفات عرضياً + Cross-Region Replication + حفظ Metadata في قاعدة البيانات.' },
+      { id: 'logs', title: 'سجلات النظام (Logs)', level: 'متوسطة إلى مرتفعة', color: 'emerald', desc: 'توثق أنشطة المستخدمين، محاولات الدخول الفاشلة، أخطاء الدفع، وتغييرات الصلاحيات للتحقيق الأمني.', encryption: ['تشفير السجلات أثناء التخزين والنقل بـ AES-256 و TLS 1.3.', 'قصر القراءة على فريق الأمن والتشغيل + سياسة Immutability / WORM.', 'تصفية آلية لمنع كتابة كلمات المرور أو رموز الجلسات داخل السجلات.'], backup: 'تخزين السجلات في مساحة منفصلة تماماً مع أرشفة باردة تلقائية بعد 90 يوماً لمدة عام كامل.' }
+    ];
+
+    const securityControls = [
+      { title: '1. مبدأ أقل صلاحية (Least Privilege)', desc: 'منح كل مستخدم أو خدمة سحابية الحد الأدنى فقط من الصلاحيات اللازمة لمهامه.' },
+      { title: '2. المصادقة متعددة العوامل (MFA)', desc: 'إلزام تفعيلها على حسابات الإدارة والتجار وحسابات إدارة السحابة.' },
+      { title: '3. عزل الشبكة (VPC Private Subnets)', desc: 'وضع قواعد البيانات داخل شبكات فرعية خاصة ومنع الوصول المباشر من الإنترنت.' },
+      { title: '4. حماية الملفات الحساسة (Pre-signed URLs)', desc: 'منع الوصول العام للفواتير والوثائق والاكتفاء بروابط موقّعة تنتهي خلال دقائق.' },
+      { title: '5. فحص الملفات المرفوعة', desc: 'التحقق من الامتداد والحجم وفحص الصور والوثائق ضد البرمجيات الخبيثة قبل النشر.' },
+      { title: '6. اختبار الاستعادة الدوري (RTO)', desc: 'إجراء اختبارات مجدولة لاستعادة النسخ الاحتياطية لقياس زمن الاستعادة الفعلي.' }
+    ];
+
+    // ==================== APP STATE ====================
+    const state = {
+      view: 'store',
+      vendors: [...initialVendors],
+      products: [...initialProducts],
+      pendingVendors: [...initialPendingVendors],
+      orders: [...initialOrders],
+      cart: [],
+      wishlist: [],
+      compareIds: ['p1', 'p8'],
+      selectedVendorFilter: 'all',
+      selectedCategory: 'الكل',
+      searchQuery: '',
+      sortBy: 'featured',
+      wishlistOnly: false,
+      couponApplied: false,
+      activeVendorId: 'v1',
+      mfaEnabled: true,
+      selectedArchNode: 'users',
+      selectedPolicyId: 'users',
+      highlightAws: false,
+      spikeMode: false,
+      auditLogs: [
+        '[19:20:11] [INFO] RDS-MultiAZ: Automated PITR snapshot verified (RPO < 5m)',
+        '[19:21:04] [AUTH] Cognito: MFA verified for vendor session (RBAC: v1)',
+        '[19:22:39] [PAY] API-GW: PCI-DSS Tokenized checkout ORD-2026-8410 OK',
+        '[19:23:12] [S3] Private-Bucket: Pre-signed PDF URL issued (TTL 300s)',
+        '[19:24:00] [CW] ElasticBeanstalk: Health OK — 2 EC2 instances active'
+      ]
+    };
+
+    let cloudWatchChart = null;
+
+    // ==================== HELPERS ====================
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const colors = type === 'error'
+        ? 'bg-rose-600 text-white'
+        : type === 'warn'
+        ? 'bg-amber-500 text-slate-950'
+        : 'bg-brand-800 text-white';
+      el.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-lg text-xs font-bold flex items-center gap-2 ${colors} transition-all`;
+      el.innerHTML = `<i data-lucide="${type === 'error' ? 'alert-circle' : 'check-circle-2'}" class="w-4 h-4 shrink-0"></i><span>${message}</span>`;
+      container.appendChild(el);
+      lucide.createIcons();
+      setTimeout(() => el.remove(), 3200);
+    }
+
+    function addAuditLog(tag, msg) {
+      const now = new Date();
+      const t = now.toTimeString().slice(0, 8);
+      state.auditLogs.unshift(`[${t}] [${tag}] ${msg}`);
+      if (state.auditLogs.length > 20) state.auditLogs.pop();
+      renderAuditLogs();
+    }
+
+    function getVendorById(id) {
+      return state.vendors.find(v => v.id === id) || state.vendors[0];
+    }
+
+    function getProductById(id) {
+      return state.products.find(p => p.id === id);
+    }
+
+    // ==================== NAVIGATION ====================
+    function switchView(viewName) {
+      state.view = viewName;
+      document.querySelectorAll('.view-section').forEach(sec => {
+        sec.classList.toggle('hidden', sec.id !== `view-${viewName}`);
+      });
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        const active = btn.dataset.view === viewName;
+        btn.className = `nav-tab px-3.5 py-2 rounded-lg text-sm font-bold transition-all flex items-center gap-1.5 ${
+          active
+            ? 'bg-brand-700 text-white shadow-sm'
+            : 'text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800'
+        }`;
+      });
+      document.querySelectorAll('.nav-tab-mobile').forEach(btn => {
+        const active = btn.dataset.view === viewName;
+        btn.className = `nav-tab-mobile px-3 py-2.5 rounded-lg text-sm font-bold text-right flex items-center gap-2 ${
+          active ? 'bg-brand-700 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200'
+        }`;
+      });
+      document.getElementById('mobile-nav').classList.add('hidden');
+      if (viewName === 'vendor') renderVendorDashboard();
+      if (viewName === 'admin') renderAdminDashboard();
+      if (viewName === 'cloud') renderCloudView();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      lucide.createIcons();
+    }
+
+    // ==================== RENDER STOREFRONT ====================
+    function renderVendorsStrip() {
+      const container = document.getElementById('vendors-strip');
+      document.getElementById('hero-vendor-count').textContent = state.vendors.length;
+      document.getElementById('hero-product-count').textContent = state.products.length;
+      document.getElementById('clear-vendor-filter-btn').classList.toggle('hidden', state.selectedVendorFilter === 'all');
+
+      container.innerHTML = state.vendors.map(v => {
+        const active = state.selectedVendorFilter === v.id;
+        const count = state.products.filter(p => p.vendorId === v.id).length;
+        return `
+          <button type="button" data-vendor-card="${v.id}" class="text-right p-4 rounded-2xl bg-white dark:bg-slate-900 border-2 transition-all hover:shadow-md ${active ? 'border-brand-600 ring-2 ring-brand-500/20' : 'border-slate-200/80 dark:border-slate-800'}">
+            <div class="flex items-center gap-3">
+              <div class="w-11 h-11 rounded-xl bg-gradient-to-br ${v.badgeColor} text-white flex items-center justify-center font-black text-base shrink-0">
+                ${v.name.slice(0, 1)}
+              </div>
+              <div class="min-w-0 flex-1">
+                <div class="font-extrabold text-sm truncate flex items-center gap-1">
+                  ${v.name}
+                  <i data-lucide="badge-check" class="w-4 h-4 text-emerald-500 shrink-0"></i>
+                </div>
+                <div class="text-[11px] text-slate-500 dark:text-slate-400 flex items-center gap-2 mt-0.5">
+                  <span>${v.city}</span>
+                  <span>•</span>
+                  <span class="ltr-num text-amber-500 font-bold">★ ${v.rating}</span>
+                  <span>•</span>
+                  <span>${count} منتج</span>
+                </div>
+              </div>
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      container.querySelectorAll('[data-vendor-card]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const vid = btn.dataset.vendorCard;
+          state.selectedVendorFilter = state.selectedVendorFilter === vid ? 'all' : vid;
+          renderVendorsStrip();
+          renderProductsGrid();
+        });
+      });
+    }
+
+    function renderCategoryPills() {
+      const cats = ['الكل', ...new Set(state.products.map(p => p.category))];
+      const container = document.getElementById('category-pills');
+      container.innerHTML = cats.map(c => {
+        const active = state.selectedCategory === c;
+        return `
+          <button type="button" data-cat="${c}" class="px-3.5 py-1.5 rounded-full text-xs font-bold transition-colors ${
+            active
+              ? 'bg-brand-700 text-white'
+              : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
+          }">${c}</button>
+        `;
+      }).join('');
+      container.querySelectorAll('[data-cat]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.selectedCategory = btn.dataset.cat;
+          renderCategoryPills();
+          renderProductsGrid();
+        });
+      });
+    }
+
+    function renderProductsGrid() {
+      const grid = document.getElementById('products-grid');
+      let list = [...state.products];
+
+      if (state.selectedVendorFilter !== 'all') {
+        list = list.filter(p => p.vendorId === state.selectedVendorFilter);
+      }
+      if (state.selectedCategory !== 'الكل') {
+        list = list.filter(p => p.category === state.selectedCategory);
+      }
+      if (state.wishlistOnly) {
+        list = list.filter(p => state.wishlist.includes(p.id));
+      }
+      if (state.searchQuery.trim()) {
+        const q = state.searchQuery.trim().toLowerCase();
+        list = list.filter(p => {
+          const v = getVendorById(p.vendorId);
+          return p.name.toLowerCase().includes(q) || p.desc.toLowerCase().includes(q) || v.name.toLowerCase().includes(q);
+        });
+      }
+
+      if (state.sortBy === 'price-asc') list.sort((a, b) => a.price - b.price);
+      if (state.sortBy === 'price-desc') list.sort((a, b) => b.price - a.price);
+      if (state.sortBy === 'rating-desc') list.sort((a, b) => b.rating - a.rating);
+
+      if (list.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full bg-white dark:bg-slate-900 rounded-2xl p-10 text-center border border-slate-200 dark:border-slate-800 space-y-2">
+            <i data-lucide="search-x" class="w-10 h-10 mx-auto text-slate-400"></i>
+            <div class="font-extrabold text-base">لا توجد منتجات مطابقة لخيارات البحث الحالية</div>
+            <p class="text-xs text-slate-500">جرّب مسح الفلاتر أو البحث بكلمة أخرى.</p>
+          </div>
+        `;
+        lucide.createIcons();
+        return;
+      }
+
+      grid.innerHTML = list.map(p => {
+        const vendor = getVendorById(p.vendorId);
+        const isFav = state.wishlist.includes(p.id);
+        const isCmp = state.compareIds.includes(p.id);
+        return `
+          <article class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 overflow-hidden flex flex-col hover:shadow-lg transition-all">
+            <div class="relative h-40 bg-gradient-to-br ${p.gradient} flex items-center justify-center p-4">
+              <div class="w-16 h-16 rounded-2xl bg-white/90 dark:bg-slate-900/90 shadow-md flex items-center justify-center text-brand-700 dark:text-brand-400">
+                <i data-lucide="${p.icon}" class="w-8 h-8"></i>
+              </div>
+              <span class="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-white/90 dark:bg-slate-900/90 text-[11px] font-bold text-slate-700 dark:text-slate-200 shadow-sm">
+                ${p.category}
+              </span>
+              <div class="absolute top-3 left-3 flex gap-1.5">
+                <button type="button" data-fav="${p.id}" class="p-2 rounded-full bg-white/90 dark:bg-slate-900/90 shadow-sm hover:scale-105 transition-transform" title="إضافة للمفضلة">
+                  <i data-lucide="heart" class="w-4 h-4 ${isFav ? 'text-rose-500 fill-rose-500' : 'text-slate-400'}"></i>
+                </button>
+                <button type="button" data-cmp="${p.id}" class="p-2 rounded-full ${isCmp ? 'bg-amber-500 text-white' : 'bg-white/90 dark:bg-slate-900/90 text-slate-500'} shadow-sm hover:scale-105 transition-transform" title="مقارنة المنتج">
+                  <i data-lucide="scale" class="w-4 h-4"></i>
+                </button>
+              </div>
+              <span class="absolute bottom-2.5 right-3 text-[10px] font-bold px-2 py-0.5 rounded bg-slate-900/75 text-emerald-300 ltr-num">
+                CDN · Stock: ${p.stock}
+              </span>
+            </div>
+
+            <div class="p-4 flex-1 flex flex-col justify-between space-y-3">
+              <div class="space-y-1.5">
+                <div class="text-[11px] font-bold text-brand-600 dark:text-brand-400 flex items-center justify-between">
+                  <span class="truncate">${vendor.name}</span>
+                  <span class="ltr-num text-amber-500 shrink-0">★ ${p.rating}</span>
+                </div>
+                <h3 class="font-extrabold text-sm leading-snug line-clamp-1">${p.name}</h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400 line-clamp-2 leading-relaxed">${p.desc}</p>
+              </div>
+
+              <div class="pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2">
+                <div>
+                  <div class="font-black text-lg text-brand-700 dark:text-brand-400 ltr-num">$${p.price}</div>
+                  ${p.oldPrice ? `<div class="text-[11px] text-slate-400 line-through ltr-num">$${p.oldPrice}</div>` : ''}
+                </div>
+                <button type="button" data-add-cart="${p.id}" ${p.stock <= 0 ? 'disabled' : ''} class="px-3.5 py-2 rounded-xl bg-brand-700 hover:bg-brand-800 disabled:bg-slate-400 text-white text-xs font-extrabold transition-colors flex items-center gap-1.5">
+                  <i data-lucide="shopping-cart" class="w-3.5 h-3.5"></i>
+                  ${p.stock > 0 ? 'أضف للسلة' : 'نفد المخزون'}
+                </button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      grid.querySelectorAll('[data-add-cart]').forEach(btn => {
+        btn.addEventListener('click', () => addToCart(btn.dataset.addCart));
+      });
+      grid.querySelectorAll('[data-fav]').forEach(btn => {
+        btn.addEventListener('click', () => toggleWishlist(btn.dataset.fav));
+      });
+      grid.querySelectorAll('[data-cmp]').forEach(btn => {
+        btn.addEventListener('click', () => toggleCompare(btn.dataset.cmp));
+      });
+      lucide.createIcons();
+    }
+
+    function renderOrdersList() {
+      const container = document.getElementById('orders-list');
+      document.getElementById('orders-count-inline').textContent = state.orders.length;
+      const steps = ['تم استلام الطلب', 'قيد التجهيز لدى التاجر', 'خرج للشحن', 'تم التوصيل'];
+
+      container.innerHTML = state.orders.map(order => `
+        <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span class="font-black text-sm ltr-num">${order.id}</span>
+              <span class="text-xs text-slate-500 mr-2">${order.date} · ${order.customer}</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="font-extrabold text-sm text-brand-700 dark:text-brand-400 ltr-num">$${order.total}</span>
+              <button type="button" data-advance-order="${order.id}" class="px-2.5 py-1.5 rounded-lg bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-[11px] font-bold">
+                تحديث الشحن
+              </button>
+              <button type="button" data-view-invoice="${order.id}" class="px-3 py-1.5 rounded-lg bg-brand-700 hover:bg-brand-800 text-white text-xs font-bold flex items-center gap-1">
+                <i data-lucide="file-text" class="w-3.5 h-3.5"></i> فاتورة PDF
+              </button>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            ${steps.map((s, idx) => `
+              <div class="p-2.5 rounded-xl border text-xs font-bold flex items-center gap-2 ${
+                idx <= order.statusStep
+                  ? 'bg-emerald-50 dark:bg-emerald-950/50 border-emerald-300 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300'
+                  : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-400'
+              }">
+                <span class="w-5 h-5 rounded-full flex items-center justify-center text-[10px] ltr-num ${idx <= order.statusStep ? 'bg-emerald-600 text-white' : 'bg-slate-200 dark:bg-slate-700 text-slate-500'}">${idx + 1}</span>
+                <span class="truncate">${s}</span>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `).join('');
+
+      container.querySelectorAll('[data-view-invoice]').forEach(btn => {
+        btn.addEventListener('click', () => openInvoiceModal(btn.dataset.viewInvoice));
+      });
+      container.querySelectorAll('[data-advance-order]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const o = state.orders.find(x => x.id === btn.dataset.advanceOrder);
+          if (o) {
+            o.statusStep = (o.statusStep + 1) % 4;
+            renderOrdersList();
+            showToast(`تم تحديث حالة الشحن للطلب ${o.id}`);
+          }
+        });
+      });
+      lucide.createIcons();
+    }
+
+    // ==================== CART, WISHLIST, COMPARE & CHECKOUT ====================
+    function addToCart(productId) {
+      const prod = getProductById(productId);
+      if (!prod || prod.stock <= 0) return;
+      const existing = state.cart.find(c => c.productId === productId);
+      if (existing) {
+        if (existing.qty >= prod.stock) {
+          showToast('وصلت للحد الأقصى المتاح في المخزون', 'warn');
+          return;
+        }
+        existing.qty += 1;
+      } else {
+        state.cart.push({ productId, qty: 1 });
+      }
+      updateCartUI();
+      showToast(`تمت إضافة "${prod.name}" إلى السلة`);
+    }
+
+    function toggleWishlist(productId) {
+      const idx = state.wishlist.indexOf(productId);
+      if (idx >= 0) state.wishlist.splice(idx, 1);
+      else state.wishlist.push(productId);
+      document.getElementById('wishlist-count').textContent = state.wishlist.length;
+      renderProductsGrid();
+    }
+
+    function toggleCompare(productId) {
+      const idx = state.compareIds.indexOf(productId);
+      if (idx >= 0) {
+        state.compareIds.splice(idx, 1);
+      } else {
+        if (state.compareIds.length >= 3) {
+          showToast('يمكنك مقارنة 3 منتجات كحد أقصى في وقت واحد', 'warn');
+          return;
+        }
+        state.compareIds.push(productId);
+      }
+      updateCompareBadge();
+      renderProductsGrid();
+    }
+
+    function updateCompareBadge() {
+      const badge = document.getElementById('compare-badge');
+      badge.textContent = state.compareIds.length;
+      badge.classList.toggle('hidden', state.compareIds.length === 0);
+    }
+
+    function getCartTotals() {
+      let subtotal = 0;
+      state.cart.forEach(item => {
+        const p = getProductById(item.productId);
+        if (p) subtotal += p.price * item.qty;
+      });
+      const discount = state.couponApplied ? Math.round(subtotal * 0.1) : 0;
+      const shipping = subtotal > 0 && subtotal < 150 ? 10 : 0;
+      const total = Math.max(0, subtotal - discount + shipping);
+      return { subtotal, discount, shipping, total };
+    }
+
+    function updateCartUI() {
+      const count = state.cart.reduce((s, i) => s + i.qty, 0);
+      document.getElementById('cart-badge').textContent = count;
+      const container = document.getElementById('cart-items-container');
+      const { subtotal, discount, shipping, total } = getCartTotals();
+
+      document.getElementById('cart-subtotal').textContent = `$${subtotal}`;
+      document.getElementById('cart-discount').textContent = `-$${discount}`;
+      document.getElementById('cart-discount-row').classList.toggle('hidden', !state.couponApplied || discount === 0);
+      document.getElementById('cart-shipping').textContent = shipping === 0 ? 'مجاني' : `$${shipping}`;
+      document.getElementById('cart-total').textContent = `$${total}`;
+      document.getElementById('chk-total-display').textContent = `$${total}`;
+
+      if (state.cart.length === 0) {
+        container.innerHTML = `
+          <div class="text-center py-12 text-slate-400 space-y-2">
+            <i data-lucide="shopping-bag" class="w-10 h-10 mx-auto opacity-50"></i>
+            <div class="font-bold text-sm">سلة المشتريات فارغة</div>
+          </div>
+        `;
+        lucide.createIcons();
+        return;
+      }
+
+      container.innerHTML = state.cart.map(item => {
+        const p = getProductById(item.productId);
+        const v = getVendorById(p.vendorId);
+        return `
+          <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 flex items-center justify-between gap-3">
+            <div class="min-w-0 flex-1">
+              <div class="font-bold text-xs truncate">${p.name}</div>
+              <div class="text-[11px] text-slate-500">${v.name}</div>
+              <div class="text-xs font-extrabold text-brand-700 dark:text-brand-400 ltr-num mt-1">$${p.price * item.qty}</div>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button type="button" data-qty-dec="${p.id}" class="w-7 h-7 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 font-bold">-</button>
+              <span class="w-6 text-center text-xs font-extrabold ltr-num">${item.qty}</span>
+              <button type="button" data-qty-inc="${p.id}" class="w-7 h-7 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 font-bold">+</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      container.querySelectorAll('[data-qty-dec]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const item = state.cart.find(c => c.productId === btn.dataset.qtyDec);
+          if (item) {
+            item.qty -= 1;
+            if (item.qty <= 0) state.cart = state.cart.filter(c => c.productId !== item.productId);
+            updateCartUI();
+          }
+        });
+      });
+      container.querySelectorAll('[data-qty-inc]').forEach(btn => {
+        btn.addEventListener('click', () => addToCart(btn.dataset.qtyInc));
+      });
+      lucide.createIcons();
+    }
+
+    function openInvoiceModal(orderId) {
+      const order = state.orders.find(o => o.id === orderId);
+      if (!order) return;
+      const area = document.getElementById('invoice-print-area');
+      area.innerHTML = `
+        <div class="flex items-start justify-between border-b-2 border-brand-700 pb-4">
+          <div>
+            <h2 class="text-xl font-black text-brand-800 dark:text-emerald-400">فاتورة إلكترونية — سحاب مارت</h2>
+            <p class="text-xs text-slate-500 mt-0.5">منصة المتجر الإلكتروني متعدد التجار · جامعة السعيدة</p>
+          </div>
+          <div class="text-left text-xs ltr-num">
+            <div class="font-black text-sm">${order.id}</div>
+            <div class="text-slate-500">${order.date}</div>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-4 text-xs bg-slate-50 dark:bg-slate-800/60 p-4 rounded-xl">
+          <div>
+            <div class="text-slate-500">بيانات العميل:</div>
+            <div class="font-bold mt-0.5">${order.customer}</div>
+            <div class="ltr-num text-slate-600 dark:text-slate-300">${order.phone}</div>
+            <div class="text-slate-600 dark:text-slate-300">${order.address}</div>
+          </div>
+          <div>
+            <div class="text-slate-500">تفاصيل الأمان والدفع:</div>
+            <div class="font-bold mt-0.5">${order.method}</div>
+            <div class="ltr-num text-emerald-700 dark:text-emerald-400 font-mono text-[11px]">Token: ${order.token}</div>
+            <div class="text-[11px] text-slate-500">S3 Pre-signed URL · AES-256</div>
+          </div>
+        </div>
+        <table class="w-full text-xs text-right border-collapse">
+          <thead>
+            <tr class="bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+              <th class="p-2.5 rounded-r-lg">المنتج</th>
+              <th class="p-2.5">التاجر</th>
+              <th class="p-2.5">الكمية</th>
+              <th class="p-2.5 rounded-l-lg">الإجمالي</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
+            ${order.items.map(i => `
+              <tr>
+                <td class="p-2.5 font-bold">${i.name}</td>
+                <td class="p-2.5 text-slate-500">${getVendorById(i.vendorId).name}</td>
+                <td class="p-2.5 ltr-num">${i.qty}</td>
+                <td class="p-2.5 ltr-num font-bold">$${i.price * i.qty}</td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+        <div class="border-t border-slate-200 dark:border-slate-700 pt-3 space-y-1 text-xs">
+          <div class="flex justify-between"><span>المجموع الفرعي:</span><span class="ltr-num font-bold">$${order.subtotal}</span></div>
+          ${order.discount > 0 ? `<div class="flex justify-between text-emerald-600"><span>الخصم:</span><span class="ltr-num font-bold">-$${order.discount}</span></div>` : ''}
+          <div class="flex justify-between"><span>الشحن:</span><span class="ltr-num font-bold">${order.shipping === 0 ? 'مجاني' : '$' + order.shipping}</span></div>
+          <div class="flex justify-between text-base font-black text-brand-800 dark:text-emerald-400 pt-2">
+            <span>الإجمالي النهائي المدفوع:</span><span class="ltr-num">$${order.total}</span>
+          </div>
+        </div>
+        <div class="text-[10px] text-center text-slate-400 pt-3 border-t border-dashed border-slate-300 dark:border-slate-700">
+          إعداد فريق المشروع: إياد أحمد المصقري · عبدالرحمن نبيل خشافة · مازن أحمد الإسبيلي — إشراف د. أنور سكران
+        </div>
+      `;
+      document.getElementById('invoice-modal').classList.remove('hidden');
+    }
+
+    function openCompareModal() {
+      const content = document.getElementById('compare-content');
+      const items = state.compareIds.map(id => getProductById(id)).filter(Boolean);
+      if (items.length === 0) {
+        content.innerHTML = `<div class="text-center py-8 text-sm text-slate-500">اختر منتجين أو أكثر من المتجر بالضغط على أيقونة الميزان للمقارنة بينها.</div>`;
+      } else {
+        content.innerHTML = `
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs sm:text-sm text-right border-collapse">
+              <thead>
+                <tr class="bg-slate-100 dark:bg-slate-800">
+                  <th class="p-3 rounded-r-xl">وجه المقارنة</th>
+                  ${items.map(p => `<th class="p-3 font-extrabold">${p.name}</th>`).join('')}
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
+                <tr><td class="p-3 font-bold text-slate-500">التاجر</td>${items.map(p => `<td class="p-3">${getVendorById(p.vendorId).name}</td>`).join('')}</tr>
+                <tr><td class="p-3 font-bold text-slate-500">السعر</td>${items.map(p => `<td class="p-3 font-black text-brand-700 dark:text-brand-400 ltr-num">$${p.price}</td>`).join('')}</tr>
+                <tr><td class="p-3 font-bold text-slate-500">التقييم</td>${items.map(p => `<td class="p-3 text-amber-500 font-bold ltr-num">★ ${p.rating}</td>`).join('')}</tr>
+                <tr><td class="p-3 font-bold text-slate-500">الضمان</td>${items.map(p => `<td class="p-3">${p.warranty}</td>`).join('')}</tr>
+                <tr><td class="p-3 font-bold text-slate-500">الشحن</td>${items.map(p => `<td class="p-3">${p.shipping}</td>`).join('')}</tr>
+                <tr><td class="p-3 font-bold text-slate-500">إجراء</td>${items.map(p => `
+                  <td class="p-3">
+                    <button type="button" data-cmp-add="${p.id}" class="px-3 py-1.5 rounded-lg bg-brand-700 text-white text-xs font-bold">أضف للسلة</button>
+                  </td>
+                `).join('')}</tr>
+              </tbody>
+            </table>
+          </div>
+        `;
+        content.querySelectorAll('[data-cmp-add]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            addToCart(btn.dataset.cmpAdd);
+            document.getElementById('compare-modal').classList.add('hidden');
+          });
+        });
+      }
+      document.getElementById('compare-modal').classList.remove('hidden');
+    }
+
+    // ==================== RENDER VENDOR DASHBOARD ====================
+    function renderVendorDashboard() {
+      const sel = document.getElementById('vendor-account-select');
+      sel.innerHTML = state.vendors.map(v => `<option value="${v.id}" ${v.id === state.activeVendorId ? 'selected' : ''}>${v.name}</option>`).join('');
+
+      const vendorProducts = state.products.filter(p => p.vendorId === state.activeVendorId);
+      const vendorOrderItems = [];
+      state.orders.forEach(o => {
+        o.items.forEach(i => {
+          if (i.vendorId === state.activeVendorId) {
+            vendorOrderItems.push({ orderId: o.id, date: o.date, customer: o.customer, ...i });
+          }
+        });
+      });
+
+      const gross = vendorOrderItems.reduce((s, i) => s + i.price * i.qty, 0);
+      const net = Math.round(gross * 0.95);
+      const totalStock = vendorProducts.reduce((s, p) => s + p.stock, 0);
+
+      document.getElementById('vendor-kpis').innerHTML = `
+        <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800">
+          <div class="text-xs text-slate-500">إجمالي مبيعات المتجر</div>
+          <div class="text-2xl font-black text-brand-700 dark:text-brand-400 ltr-num mt-1">$${gross}</div>
+        </div>
+        <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800">
+          <div class="text-xs text-slate-500">صافي الأرباح (بعد 5% عمولة)</div>
+          <div class="text-2xl font-black text-emerald-600 ltr-num mt-1">$${net}</div>
+        </div>
+        <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800">
+          <div class="text-xs text-slate-500">عدد منتجات المتجر</div>
+          <div class="text-2xl font-black ltr-num mt-1">${vendorProducts.length}</div>
+        </div>
+        <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800">
+          <div class="text-xs text-slate-500">إجمالي المخزون المتاح</div>
+          <div class="text-2xl font-black text-sky-600 ltr-num mt-1">${totalStock}</div>
+        </div>
+      `;
+
+      const tbody = document.getElementById('vendor-products-tbody');
+      tbody.innerHTML = vendorProducts.map(p => `
+        <tr>
+          <td class="p-3 font-bold">${p.name}</td>
+          <td class="p-3 text-xs text-slate-500">${p.category}</td>
+          <td class="p-3"><input type="number" min="1" value="${p.price}" data-edit-price="${p.id}" class="w-20 px-2 py-1 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs ltr-num font-bold" /></td>
+          <td class="p-3"><input type="number" min="0" value="${p.stock}" data-edit-stock="${p.id}" class="w-16 px-2 py-1 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs ltr-num font-bold" /></td>
+          <td class="p-3">
+            <button type="button" data-save-prod="${p.id}" class="px-3 py-1.5 rounded-lg bg-brand-700 hover:bg-brand-800 text-white text-xs font-bold">حفظ</button>
+          </td>
+        </tr>
+      `).join('');
+
+      tbody.querySelectorAll('[data-save-prod]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const pid = btn.dataset.saveProd;
+          const p = getProductById(pid);
+          const newPrice = Number(tbody.querySelector(`[data-edit-price="${pid}"]`).value);
+          const newStock = Number(tbody.querySelector(`[data-edit-stock="${pid}"]`).value);
+          if (p && newPrice > 0 && newStock >= 0) {
+            p.price = newPrice;
+            p.stock = newStock;
+            renderVendorDashboard();
+            renderProductsGrid();
+            addAuditLog('RBAC', `Vendor ${state.activeVendorId} updated ${p.name} ($${newPrice}, stock ${newStock})`);
+            showToast('تم تحديث السعر والمخزون بنجاح');
+          }
+        });
+      });
+
+      const ordersCont = document.getElementById('vendor-orders-container');
+      if (vendorOrderItems.length === 0) {
+        ordersCont.innerHTML = `<div class="text-xs text-slate-500 py-4">لا توجد طلبات مسجلة لهذا المتجر حتى الآن. جرّب إتمام طلب من المتجر!</div>`;
+      } else {
+        ordersCont.innerHTML = `
+          <table class="w-full text-xs text-right">
+            <thead class="bg-slate-50 dark:bg-slate-800 text-slate-500">
+              <tr>
+                <th class="p-2.5 rounded-r-lg">رقم الطلب</th>
+                <th class="p-2.5">العميل</th>
+                <th class="p-2.5">المنتج</th>
+                <th class="p-2.5">الكمية</th>
+                <th class="p-2.5 rounded-l-lg">صافي التاجر</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
+              ${vendorOrderItems.map(i => `
+                <tr>
+                  <td class="p-2.5 ltr-num font-bold">${i.orderId}</td>
+                  <td class="p-2.5">${i.customer}</td>
+                  <td class="p-2.5 font-semibold">${i.name}</td>
+                  <td class="p-2.5 ltr-num">${i.qty}</td>
+                  <td class="p-2.5 ltr-num font-bold text-emerald-600">$${Math.round(i.price * i.qty * 0.95)}</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        `;
+      }
+    }
+
+    // ==================== RENDER ADMIN & CLOUDWATCH ====================
+    function renderAuditLogs() {
+      const feed = document.getElementById('audit-logs-feed');
+      if (!feed) return;
+      feed.innerHTML = state.auditLogs.map(line => `<div class="p-2 rounded-lg bg-slate-900 border border-slate-800/80 ltr-num text-left leading-relaxed">${line}</div>`).join('');
+    }
+
+    function renderCloudWatchChart() {
+      const ctx = document.getElementById('cloudwatch-chart');
+      if (!ctx) return;
+      const labels = ['10:00', '10:05', '10:10', '10:15', '10:20', '10:25', 'الآن'];
+      const reqData = state.spikeMode ? [320, 480, 1250, 2600, 3400, 3150, 2950] : [220, 260, 245, 290, 310, 280, 305];
+      const nodesData = state.spikeMode ? [2, 2, 4, 7, 8, 8, 7] : [2, 2, 2, 2, 2, 2, 2];
+
+      document.getElementById('metric-instances').textContent = state.spikeMode ? '8' : '2';
+      document.getElementById('metric-latency').textContent = state.spikeMode ? '58' : '42';
+      document.getElementById('metric-cpu').textContent = state.spikeMode ? '64' : '34';
+
+      if (cloudWatchChart) cloudWatchChart.destroy();
+      cloudWatchChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels,
+          datasets: [
+            {
+              label: 'الطلبات / ثانية (API Gateway)',
+              data: reqData,
+              borderColor: '#10b981',
+              backgroundColor: 'rgba(16, 185, 129, 0.14)',
+              fill: true,
+              tension: 0.35,
+              yAxisID: 'y'
+            },
+            {
+              label: 'خوادم EC2 النشطة (Auto Scaling)',
+              data: nodesData,
+              borderColor: '#f59e0b',
+              backgroundColor: '#f59e0b',
+              borderDash: [5, 4],
+              tension: 0.2,
+              yAxisID: 'y1'
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { position: 'bottom' } },
+          scales: {
+            y: { beginAtZero: true, position: 'right', title: { display: true, text: 'طلبات/ثانية' } },
+            y1: { beginAtZero: true, max: 10, position: 'left', grid: { drawOnChartArea: false }, title: { display: true, text: 'EC2 Nodes' } }
+          }
+        }
+      });
+    }
+
+    function renderAdminDashboard() {
+      renderAuditLogs();
+      renderCloudWatchChart();
+
+      // Pending Vendors
+      const pvCont = document.getElementById('pending-vendors-list');
+      if (state.pendingVendors.length === 0) {
+        pvCont.innerHTML = `<div class="p-4 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 text-xs font-bold text-emerald-700 dark:text-emerald-300">تمت مراجعة جميع طلبات انضمام التجار.</div>`;
+      } else {
+        pvCont.innerHTML = state.pendingVendors.map(pv => `
+          <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-2.5">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <div class="font-extrabold text-sm">${pv.name}</div>
+                <div class="text-xs text-slate-500">المالك: ${pv.owner} · ${pv.city} · ${pv.category}</div>
+              </div>
+              <span class="text-[10px] px-2 py-1 rounded-full bg-amber-100 dark:bg-amber-950 text-amber-700 dark:text-amber-300 font-bold">قيد المراجعة</span>
+            </div>
+            <div class="text-[11px] text-emerald-700 dark:text-emerald-400 flex items-center gap-1.5">
+              <i data-lucide="file-check" class="w-3.5 h-3.5"></i> ${pv.docStatus}
+            </div>
+            <div class="flex gap-2">
+              <button type="button" data-approve-pv="${pv.id}" class="flex-1 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">اعتماد المتجر</button>
+              <button type="button" data-reject-pv="${pv.id}" class="px-4 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 hover:bg-rose-100 hover:text-rose-700 text-xs font-bold">رفض</button>
+            </div>
+          </div>
+        `).join('');
+
+        pvCont.querySelectorAll('[data-approve-pv]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const pv = state.pendingVendors.find(x => x.id === btn.dataset.approvePv);
+            if (!pv) return;
+            const newId = 'v' + (state.vendors.length + 1);
+            state.vendors.push({
+              id: newId, name: pv.name, category: pv.category, rating: 5.0, sales: 0, city: pv.city, verified: true, badgeColor: 'from-emerald-500 to-cyan-700'
+            });
+            state.pendingVendors = state.pendingVendors.filter(x => x.id !== pv.id);
+            addAuditLog('ADMIN', `Approved new vendor "${pv.name}" with IAM RBAC role ${newId}`);
+            renderAdminDashboard();
+            renderVendorsStrip();
+            showToast(`تم اعتماد متجر "${pv.name}" وإضافته للمنصة`);
+          });
+        });
+        pvCont.querySelectorAll('[data-reject-pv]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.pendingVendors = state.pendingVendors.filter(x => x.id !== btn.dataset.rejectPv);
+            renderAdminDashboard();
+            showToast('تم رفض طلب الانضمام', 'warn');
+          });
+        });
+      }
+
+      // Admin Transactions
+      const totalCommission = state.orders.reduce((s, o) => s + Math.round(o.total * 0.05), 0);
+      document.getElementById('admin-total-commission').textContent = `إجمالي العمولات: $${totalCommission}`;
+      document.getElementById('admin-transactions-tbody').innerHTML = state.orders.map(o => `
+        <tr>
+          <td class="p-2.5 ltr-num font-bold">${o.id}</td>
+          <td class="p-2.5">${o.customer}</td>
+          <td class="p-2.5 ltr-num font-mono text-[11px] text-emerald-600 dark:text-emerald-400">${o.token}</td>
+          <td class="p-2.5 ltr-num font-bold">$${o.total}</td>
+          <td class="p-2.5 ltr-num font-extrabold text-brand-700 dark:text-brand-400">$${Math.round(o.total * 0.05)}</td>
+        </tr>
+      `).join('');
+      lucide.createIcons();
+    }
+
+    // ==================== RENDER CLOUD ARCHITECTURE VIEW ====================
+    function renderArchInspector() {
+      const node = archNodesData[state.selectedArchNode];
+      document.getElementById('arch-inspector').innerHTML = `
+        <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-brand-700 text-white text-[11px] font-bold">
+          ${node.badge}
+        </div>
+        <h3 class="text-lg font-black">${node.title}</h3>
+        <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">${node.desc}</p>
+        <div class="space-y-2 pt-2">
+          ${node.specs.map(sp => `
+            <div class="flex items-start gap-2 text-xs font-semibold">
+              <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600 shrink-0 mt-0.5"></i>
+              <span>${sp}</span>
+            </div>
+          `).join('')}
+        </div>
+      `;
+      document.querySelectorAll('.arch-node').forEach(btn => {
+        btn.classList.toggle('active-node', btn.dataset.arch === state.selectedArchNode);
+      });
+      lucide.createIcons();
+    }
+
+    function renderComparisonTable() {
+      document.getElementById('comparison-tbody').innerHTML = comparisonData.map(row => `
+        <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40">
+          <td class="p-3.5 font-extrabold">${row.req}</td>
+          <td class="p-3.5 ${state.highlightAws ? 'bg-emerald-50 dark:bg-emerald-950/60 font-bold text-emerald-900 dark:text-emerald-200' : ''}">${row.aws}</td>
+          <td class="p-3.5 text-slate-600 dark:text-slate-400">${row.gcp}</td>
+          <td class="p-3.5 text-slate-600 dark:text-slate-400">${row.azure}</td>
+          <td class="p-3.5 font-semibold text-brand-800 dark:text-emerald-300">${row.decision}</td>
+        </tr>
+      `).join('');
+    }
+
+    function renderDataPolicies() {
+      const tabs = document.getElementById('data-policy-tabs');
+      tabs.innerHTML = dataPolicies.map(dp => `
+        <button type="button" data-dp="${dp.id}" class="px-3 py-1.5 rounded-xl text-xs font-bold transition-colors ${
+          dp.id === state.selectedPolicyId
+            ? 'bg-brand-700 text-white'
+            : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
+        }">${dp.title}</button>
+      `).join('');
+
+      tabs.querySelectorAll('[data-dp]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.selectedPolicyId = btn.dataset.dp;
+          renderDataPolicies();
+        });
+      });
+
+      const active = dataPolicies.find(d => d.id === state.selectedPolicyId);
+      document.getElementById('data-policy-content').innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h4 class="font-black text-base">${active.title}</h4>
+          <span class="px-3 py-1 rounded-full text-xs font-bold bg-rose-100 dark:bg-rose-950 text-rose-700 dark:text-rose-300">${active.level}</span>
+        </div>
+        <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">${active.desc}</p>
+        <div class="space-y-1.5">
+          <div class="text-xs font-extrabold text-brand-700 dark:text-emerald-400">التشفير والحماية:</div>
+          ${active.encryption.map(e => `<div class="text-xs flex items-start gap-1.5"><span class="text-emerald-500">•</span><span>${e}</span></div>`).join('')}
+        </div>
+        <div class="p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs">
+          <strong class="text-brand-700 dark:text-emerald-400">النسخ الاحتياطي والاستعادة:</strong> ${active.backup}
+        </div>
+      `;
+
+      document.getElementById('security-controls-list').innerHTML = securityControls.map(sc => `
+        <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+          <div class="font-extrabold text-xs text-brand-800 dark:text-emerald-300">${sc.title}</div>
+          <div class="text-xs text-slate-600 dark:text-slate-400 mt-0.5">${sc.desc}</div>
+        </div>
+      `).join('');
+    }
+
+    function renderCloudView() {
+      renderArchInspector();
+      renderComparisonTable();
+      renderDataPolicies();
+    }
+
+    // ==================== EVENT LISTENERS ====================
+    function init() {
+      // Theme from storage
+      try {
+        if (localStorage.getItem('sahab_theme') === 'dark') {
+          document.documentElement.classList.add('dark');
+        }
+      } catch (e) {}
+
+      document.getElementById('theme-toggle-btn').addEventListener('click', () => {
+        const isDark = document.documentElement.classList.toggle('dark');
+        try { localStorage.setItem('sahab_theme', isDark ? 'dark' : 'light'); } catch (e) {}
+      });
+
+      document.getElementById('mobile-menu-btn').addEventListener('click', () => {
+        document.getElementById('mobile-nav').classList.toggle('hidden');
+      });
+
+      document.querySelectorAll('[data-view]').forEach(btn => {
+        btn.addEventListener('click', () => switchView(btn.dataset.view));
+      });
+      document.getElementById('brand-home-btn').addEventListener('click', () => switchView('store'));
+      document.getElementById('hero-explore-btn').addEventListener('click', () => {
+        document.getElementById('catalog-section').scrollIntoView({ behavior: 'smooth' });
+      });
+      document.getElementById('hero-cloud-btn').addEventListener('click', () => switchView('cloud'));
+      document.getElementById('hero-team-link').addEventListener('click', () => switchView('team'));
+      document.getElementById('hero-orders-btn').addEventListener('click', () => {
+        document.getElementById('orders-tracking-section').scrollIntoView({ behavior: 'smooth' });
+      });
+
+      // Filters
+      document.getElementById('clear-vendor-filter-btn').addEventListener('click', () => {
+        state.selectedVendorFilter = 'all';
+        renderVendorsStrip();
+        renderProductsGrid();
+      });
+      document.getElementById('search-input').addEventListener('input', e => {
+        state.searchQuery = e.target.value;
+        renderProductsGrid();
+      });
+      document.getElementById('sort-select').addEventListener('change', e => {
+        state.sortBy = e.target.value;
+        renderProductsGrid();
+      });
+      document.getElementById('filter-wishlist-btn').addEventListener('click', () => {
+        state.wishlistOnly = !state.wishlistOnly;
+        document.getElementById('filter-wishlist-btn').classList.toggle('ring-2', state.wishlistOnly);
+        document.getElementById('filter-wishlist-btn').classList.toggle('ring-rose-500', state.wishlistOnly);
+        renderProductsGrid();
+      });
+
+      // Cart & Checkout
+      document.getElementById('open-cart-btn').addEventListener('click', () => {
+        updateCartUI();
+        document.getElementById('cart-drawer-backdrop').classList.remove('hidden');
+      });
+      document.getElementById('close-cart-btn').addEventListener('click', () => {
+        document.getElementById('cart-drawer-backdrop').classList.add('hidden');
+      });
+      document.getElementById('apply-coupon-btn').addEventListener('click', () => {
+        const code = document.getElementById('coupon-input').value.trim().toUpperCase();
+        if (code === 'SAHAB10') {
+          state.couponApplied = true;
+          updateCartUI();
+          showToast('تم تفعيل كود الخصم SAHAB10 بنجاح (10%)');
+        } else {
+          showToast('كود الخصم غير صحيح — جرب SAHAB10', 'error');
+        }
+      });
+      document.getElementById('proceed-checkout-btn').addEventListener('click', () => {
+        if (state.cart.length === 0) {
+          showToast('أضف منتجاً واحداً على الأقل قبل إتمام الدفع', 'warn');
+          return;
+        }
+        document.getElementById('cart-drawer-backdrop').classList.add('hidden');
+        document.getElementById('checkout-modal').classList.remove('hidden');
+      });
+      document.getElementById('close-checkout-btn').addEventListener('click', () => {
+        document.getElementById('checkout-modal').classList.add('hidden');
+      });
+      document.getElementById('checkout-form').addEventListener('submit', e => {
+        e.preventDefault();
+        const { subtotal, discount, shipping, total } = getCartTotals();
+        const orderId = 'ORD-2026-' + Math.floor(1000 + Math.random() * 9000);
+        const token = 'tok_pci_' + Math.random().toString(16).slice(2, 12);
+        const items = state.cart.map(c => {
+          const p = getProductById(c.productId);
+          p.stock = Math.max(0, p.stock - c.qty);
+          return { productId: p.id, vendorId: p.vendorId, name: p.name, price: p.price, qty: c.qty };
+        });
+        const newOrder = {
+          id: orderId,
+          date: new Date().toISOString().slice(0, 16).replace('T', ' '),
+          customer: document.getElementById('chk-name').value.trim(),
+          phone: document.getElementById('chk-phone').value.trim(),
+          address: document.getElementById('chk-address').value.trim(),
+          method: document.getElementById('chk-method').value,
+          token,
+          statusStep: 0,
+          items, subtotal, discount, shipping, total
+        };
+        state.orders.unshift(newOrder);
+        state.cart = [];
+        state.couponApplied = false;
+        updateCartUI();
+        renderProductsGrid();
+        renderOrdersList();
+        addAuditLog('PAY', `Order ${orderId} paid ($${total}) via ${token} — PDF stored in S3`);
+        document.getElementById('checkout-modal').classList.add('hidden');
+        openInvoiceModal(orderId);
+        showToast('تم إتمام الطلب وإصدار فاتورة PDF بنجاح');
+      });
+
+      // Invoice & Compare Modals
+      document.getElementById('close-invoice-btn').addEventListener('click', () => {
+        document.getElementById('invoice-modal').classList.add('hidden');
+      });
+      document.getElementById('print-invoice-btn').addEventListener('click', () => window.print());
+      document.getElementById('open-compare-btn').addEventListener('click', openCompareModal);
+      document.getElementById('close-compare-btn').addEventListener('click', () => {
+        document.getElementById('compare-modal').classList.add('hidden');
+      });
+
+      // Vendor Dashboard Events
+      document.getElementById('vendor-account-select').addEventListener('change', e => {
+        state.activeVendorId = e.target.value;
+        addAuditLog('RBAC', `Switched isolated vendor session to ${state.activeVendorId}`);
+        renderVendorDashboard();
+      });
+      document.getElementById('toggle-mfa-btn').addEventListener('click', () => {
+        state.mfaEnabled = !state.mfaEnabled;
+        document.getElementById('mfa-status-text').textContent = state.mfaEnabled ? 'MFA مفعّل' : 'MFA موقوف (تحذير)';
+        showToast(state.mfaEnabled ? 'تم تفعيل المصادقة متعددة العوامل MFA' : 'تحذير أمني: يوصى بإبقاء MFA مفعلاً', state.mfaEnabled ? 'success' : 'warn');
+      });
+      document.getElementById('add-product-form').addEventListener('submit', e => {
+        e.preventDefault();
+        const newProd = {
+          id: 'p' + (state.products.length + 1),
+          vendorId: state.activeVendorId,
+          name: document.getElementById('new-prod-name').value.trim(),
+          category: document.getElementById('new-prod-cat').value,
+          price: Number(document.getElementById('new-prod-price').value),
+          oldPrice: null,
+          stock: Number(document.getElementById('new-prod-stock').value),
+          rating: 5.0,
+          warranty: 'سنة واحدة',
+          shipping: 'توصيل خلال 48 ساعة',
+          icon: document.getElementById('new-prod-icon').value,
+          gradient: 'from-emerald-500/20 to-teal-500/10',
+          desc: document.getElementById('new-prod-desc').value.trim()
+        };
+        state.products.unshift(newProd);
+        e.target.reset();
+        renderVendorDashboard();
+        renderVendorsStrip();
+        renderCategoryPills();
+        renderProductsGrid();
+        addAuditLog('S3-SCAN', `Clean upload & publish: "${newProd.name}" by vendor ${state.activeVendorId}`);
+        showToast(`تم فحص ونشر "${newProd.name}" في المتجر`);
+      });
+
+      // Admin CloudWatch Events
+      document.getElementById('simulate-spike-btn').addEventListener('click', () => {
+        state.spikeMode = true;
+        renderCloudWatchChart();
+        addAuditLog('AUTOSCALE', 'Flash Sale spike detected (3400 req/s) -> Scaled EC2 from 2 to 8 nodes');
+        showToast('تم تفعيل التوسع التلقائي: ارتفع عدد خوادم EC2 إلى 8 بنجاح');
+      });
+      document.getElementById('reset-load-btn').addEventListener('click', () => {
+        state.spikeMode = false;
+        renderCloudWatchChart();
+        addAuditLog('AUTOSCALE', 'Traffic normalized -> Scaled EC2 down to 2 nodes (cost optimized)');
+        showToast('تمت العودة إلى الحمل الطبيعي (2 خوادم EC2)');
+      });
+
+      // Cloud Architecture Events
+      document.querySelectorAll('.arch-node').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.selectedArchNode = btn.dataset.arch;
+          renderArchInspector();
+        });
+      });
+      document.querySelectorAll('.provider-hl-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.highlightAws = btn.dataset.providerHl === 'aws';
+          document.querySelectorAll('.provider-hl-btn').forEach(b => {
+            const active = b === btn;
+            b.className = `provider-hl-btn px-3 py-1.5 rounded-lg text-xs font-bold ${active ? 'bg-brand-700 text-white' : 'bg-slate-100 dark:bg-slate-800'}`;
+          });
+          renderComparisonTable();
+        });
+      });
+
+      // Initial renders
+      renderVendorsStrip();
+      renderCategoryPills();
+      renderProductsGrid();
+      renderOrdersList();
+      updateCompareBadge();
+      updateCartUI();
+      switchView('store');
+    }
+
+    window.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>
